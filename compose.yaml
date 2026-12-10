@@ -1,0 +1,17 @@
+# Local development database. Matches the defaults in application.properties:
+#   docker compose up -d
+#   mvn spring-boot:run -Dspring-boot.run.profiles=dev
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: teashop
+      POSTGRES_USER: teashop
+      POSTGRES_PASSWORD: teashop
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - teashop-dev-db:/var/lib/postgresql/data
+
+volumes:
+  teashop-dev-db:

@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Header</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css"
+          rel="stylesheet" integrity="sha384-4bw+/aepP/YC94hEpVNVgiZdgIC5+VKNBQNGCHeKRQN+PtmoHDEXuppvnDJzQIu9"
+          crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm"
+            crossorigin="anonymous"></script>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-home">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top"/>
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/?lang=en'}" href="#"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/?lang=ukr'}" href="#"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="!isAnonymous()">
+                    <span class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                        [[#{user.greeting}]]<span sec:authentication="name"></span></span>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/settings}" th:text="#{user.settings}">Settings</a></li>
+                        <li><a class="dropdown-item" th:href="@{/userOrders}" th:text="#{user.orders}">Orders</a></li>
+                        <li th:if="${!@cart.isEmpty()}">
+                            <a class="dropdown-item" href="#" th:text="#{logout}"
+                               data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</a></li>
+                        <li th:if="${@cart.isEmpty()}">
+                            <a class="dropdown-item" th:href="@{/logout}" th:text="#{logout}">Logout</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_USER')">
+                    <a class="nav-link" href="#" th:href="@{/cart}">
+                        <img th:src="@{images/cart.jpg}" alt="Logo" width="34" height="auto"/>
+                        <span th:id="items-counter"
+                              th:text="${@cart.isEmpty() ? '0' :
+                                @cart.size()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/ordersInProcess}">
+                        <img th:src="@{/images/orders-for-admin.jpg}" alt="Logo" width="30" height="auto"/>
+                    <!--                    new orders from users that must be processed -->
+                    <span th:text="${@orderUtil.countAllOrdersInProcess()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/adminPanel}" th:text="#{admin.panel}"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-addProduct">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top">
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbar" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/product?lang=en'}" href="#"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/product?lang=ukr'}" href="#"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="!isAnonymous()">
+                    <span class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                        [[#{user.greeting}]]<span sec:authentication="name"></span></span>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/settings}" th:text="#{user.settings}">Settings</a></li>
+                        <li><a class="dropdown-item" th:href="@{/userOrders}" th:text="#{user.orders}">Orders</a></li>
+                        <li th:if="${!@cart.isEmpty()}">
+                            <a class="dropdown-item" href="#" th:text="#{logout}"
+                               data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</a></li>
+                        <li th:if="${@cart.isEmpty()}">
+                            <a class="dropdown-item" th:href="@{/logout}" th:text="#{logout}">Logout</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/ordersInProcess}">
+                        <img th:src="@{/images/orders-for-admin.jpg}" alt="Logo" width="30" height="auto"/>
+<!--                    new orders from users that must be processed -->
+                    <span th:text="${@orderUtil.countAllOrdersInProcess()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/adminPanel}" th:text="#{admin.panel}"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-update-product">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{/images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top">
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#nav1" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav1">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/editProduct/' + ${product.id} + '?lang=en'}"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/editProduct/' + ${product.id} + '?lang=ukr'}"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="!isAnonymous()">
+                    <span class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                        [[#{user.greeting}]]<span sec:authentication="name"></span></span>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/settings}" th:text="#{user.settings}">Settings</a></li>
+                        <li><a class="dropdown-item" th:href="@{/userOrders}" th:text="#{user.orders}">Orders</a></li>
+                        <li th:if="${!@cart.isEmpty()}">
+                            <a class="dropdown-item" href="#" th:text="#{logout}"
+                               data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</a></li>
+                        <li th:if="${@cart.isEmpty()}">
+                            <a class="dropdown-item" th:href="@{/logout}" th:text="#{logout}">Logout</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/ordersInProcess}">
+                        <img src="/teashop/images/orders-for-admin.jpg" alt="Logo" width="30" height="auto"/>
+                    <!--                    new orders from users that must be processed -->
+                    <span th:text="${@orderUtil.countAllOrdersInProcess()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/adminPanel}" th:text="#{admin.panel}"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-list-of-products">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top">
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#nav2" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav2">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/allProducts?page=' + ${currentPage} + '&lang=en'}"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/allProducts?page=' + ${currentPage} + '&lang=ukr'}"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="hasAuthority('ROLE_USER')">
+                    <span class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                        [[#{user.greeting}]]<span sec:authentication="name"></span></span>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/settings}" th:text="#{user.settings}">Settings</a></li>
+                        <li><a class="dropdown-item" th:href="@{/userOrders}" th:text="#{user.orders}">Orders</a></li>
+                        <li th:if="${!@cart.isEmpty()}">
+                            <a class="dropdown-item" href="#" th:text="#{logout}"
+                               data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</a></li>
+                        <li th:if="${@cart.isEmpty()}">
+                            <a class="dropdown-item" th:href="@{/logout}" th:text="#{logout}">Logout</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/ordersInProcess}">
+                        <img th:src="@{/images/orders-for-admin.jpg}" alt="Logo" width="30" height="auto"/>
+                    <!--                    new orders from users that must be processed -->
+                    <span th:text="${@orderUtil.countAllOrdersInProcess()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/adminPanel}" th:text="#{admin.panel}"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-product-for-sale">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top">
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#nav3" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav3">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item"
+                               th:href="@{'/showAllProductsForSale?page=' + ${currentPage} + '&lang=en&search=' + ${search}}"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item"
+                               th:href="@{'/showAllProductsForSale?page=' + ${currentPage} + '&lang=ukr&search=' + ${search}}"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+                <li th:id="dropdown-menu-with-logout" class="nav-item dropdown" sec:authorize="!isAnonymous()">
+                    <span class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                        [[#{user.greeting}]]<span sec:authentication="name"></span></span>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/settings}" th:text="#{user.settings}">Settings</a></li>
+                        <li><a class="dropdown-item" th:href="@{/userOrders}" th:text="#{user.orders}">Orders</a></li>
+                        <li th:if="${!@cart.isEmpty()}">
+                            <a class="dropdown-item" href="#" th:text="#{logout}"
+                               data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</a></li>
+                        <li th:if="${@cart.isEmpty()}">
+                            <a class="dropdown-item" th:href="@{/logout}" th:text="#{logout}">Logout</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_USER')">
+                    <a class="nav-link" href="#" th:href="@{/cart}">
+                        <img th:src="@{images/cart.jpg}" alt="Logo" width="34" height="auto"/>
+                        <span th:id="items-counter"
+                              th:text="${@cart.isEmpty() ? '0' :
+                                @cart.size()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/ordersInProcess}">
+                        <img th:src="@{/images/orders-for-admin.jpg}" alt="Logo" width="30" height="auto"/>
+                    <!--                    new orders from users that must be processed -->
+                    <span th:text="${@orderUtil.countAllOrdersInProcess()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/adminPanel}" th:text="#{admin.panel}"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-registration">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top">
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbar3" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar3">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/register?lang=en'}" href="#"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/register?lang=ukr'}" href="#"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="!isAnonymous()">
+                    <span class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                        [[#{user.greeting}]]<span sec:authentication="name"></span></span>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/settings}" th:text="#{user.settings}">Settings</a></li>
+                        <li><a class="dropdown-item" th:href="@{/userOrders}" th:text="#{user.orders}">Orders</a></li>
+                        <li><a class="dropdown-item" th:href="@{/logout}" th:text="#{logout}">Logout</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/ordersInProcess}">
+                        <img th:src="@{/images/orders-for-admin.jpg}" alt="Logo" width="30" height="auto"/>
+                    <!--                    new orders from users that must be processed -->
+                    <span th:text="${@orderUtil.countAllOrdersInProcess()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/adminPanel}" th:text="#{admin.panel}"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-login">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top">
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbar4" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar4">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/login?lang=en'}" href="#"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/login?lang=ukr'}" href="#"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-admin-panel">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top"/>
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbar5" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar5">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/adminPanel?lang=en'}" href="#"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/adminPanel?lang=ukr'}" href="#"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="!isAnonymous()">
+                    <span class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                        [[#{user.greeting}]]<span sec:authentication="name"></span></span>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/settings}" th:text="#{user.settings}">Settings</a></li>
+                        <li><a class="dropdown-item" th:href="@{/userOrders}" th:text="#{user.orders}">Orders</a></li>
+                        <li th:if="${!@cart.isEmpty()}">
+                            <a class="dropdown-item" href="#" th:text="#{logout}"
+                               data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</a></li>
+                        <li th:if="${@cart.isEmpty()}">
+                            <a class="dropdown-item" th:href="@{/logout}" th:text="#{logout}">Logout</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/ordersInProcess}">
+                        <img th:src="@{/images/orders-for-admin.jpg}" alt="Logo" width="30" height="auto"/>
+                    <!--                    new orders from users that must be processed -->
+                    <span th:text="${@orderUtil.countAllOrdersInProcess()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/adminPanel}" th:text="#{admin.panel}"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-user-settings">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top"/>
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbar6" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar6">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/settings?lang=en'}" href="#"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/settings?lang=ukr'}" href="#"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="!isAnonymous()">
+                    <span class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                        [[#{user.greeting}]]<span sec:authentication="name"></span></span>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/settings}" th:text="#{user.settings}">Settings</a></li>
+                        <li><a class="dropdown-item" th:href="@{/userOrders}" th:text="#{user.orders}">Orders</a></li>
+                        <li th:if="${!@cart.isEmpty()}">
+                        <a class="dropdown-item" href="#" th:text="#{logout}"
+                           data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</a></li>
+                        <li th:if="${@cart.isEmpty()}">
+                            <a class="dropdown-item" th:href="@{/logout}" th:text="#{logout}">Logout</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_USER')">
+                    <a class="nav-link" href="#" th:href="@{/cart}">
+                        <img th:src="@{images/cart.jpg}" alt="Logo" width="34" height="auto"/>
+                        <span th:id="items-counter"
+                              th:text="${@cart.isEmpty() ? '0' :
+                                @cart.size()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/ordersInProcess}">
+                        <img th:src="@{/images/orders-for-admin.jpg}" alt="Logo" width="30" height="auto"/>
+                    <!--                    new orders from users that must be processed -->
+                    <span th:text="${@orderUtil.countAllOrdersInProcess()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/adminPanel}" th:text="#{admin.panel}"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-list-of-users">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top">
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#nav7" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav7">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/allUsers?page=' + ${currentPage} + '&lang=en'}"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/allUsers?page=' + ${currentPage} + '&lang=ukr'}"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="!isAnonymous()">
+                    <span class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                        [[#{user.greeting}]]<span sec:authentication="name"></span></span>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/settings}" th:text="#{user.settings}">Settings</a></li>
+                        <li><a class="dropdown-item" th:href="@{/userOrders}" th:text="#{user.orders}">Orders</a></li>
+                        <li th:if="${!@cart.isEmpty()}">
+                            <a class="dropdown-item" href="#" th:text="#{logout}"
+                               data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</a></li>
+                        <li th:if="${@cart.isEmpty()}">
+                            <a class="dropdown-item" th:href="@{/logout}" th:text="#{logout}">Logout</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/ordersInProcess}">
+                        <img th:src="@{/images/orders-for-admin.jpg}" alt="Logo" width="30" height="auto"/>
+                    <!--                    new orders from users that must be processed -->
+                    <span th:text="${@orderUtil.countAllOrdersInProcess()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/adminPanel}" th:text="#{admin.panel}"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-items-cart">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top"/>
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbar7" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar7">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/cart?lang=en'}" href="#"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/cart?lang=ukr'}" href="#"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="!isAnonymous()">
+                    <span class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                        [[#{user.greeting}]]<span sec:authentication="name"></span></span>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/settings}" th:text="#{user.settings}">Settings</a></li>
+                        <li><a class="dropdown-item" th:href="@{/userOrders}" th:text="#{user.orders}">Orders</a></li>
+                        <li th:if="${!@cart.isEmpty()}">
+                        <a class="dropdown-item" href="#" th:text="#{logout}"
+                           data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</a></li>
+                        <li th:if="${@cart.isEmpty()}">
+                            <a class="dropdown-item" th:href="@{/logout}" th:text="#{logout}">Logout</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_USER')">
+                    <a class="nav-link" href="#" th:href="@{/cart}">
+                        <img th:src="@{images/cart.jpg}" alt="Logo" width="34" height="auto"/>
+                        <span th:id="items-counter"
+                              th:text="${@cart.isEmpty() ? '0' :
+                                @cart.size()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/ordersInProcess}">
+                        <img th:src="@{/images/orders-for-admin.jpg}" alt="Logo" width="30" height="auto"/>
+                    <!--                    new orders from users that must be processed -->
+                    <span th:text="${@orderUtil.countAllOrdersInProcess()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/adminPanel}" th:text="#{admin.panel}"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-delivery-address">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top"/>
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbar8" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar8">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/deliveryOptions?lang=en'}" href="#"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/deliveryOptions?lang=ukr'}" href="#"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="!isAnonymous()">
+                    <span class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                        [[#{user.greeting}]]<span sec:authentication="name"></span></span>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/settings}" th:text="#{user.settings}">Settings</a></li>
+                        <li><a class="dropdown-item" th:href="@{/userOrders}" th:text="#{user.orders}">Orders</a></li>
+                        <li th:if="${!@cart.isEmpty()}">
+                        <a class="dropdown-item" href="#" th:text="#{logout}"
+                           data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</a></li>
+                        <li th:if="${@cart.isEmpty()}">
+                            <a class="dropdown-item" th:href="@{/logout}" th:text="#{logout}">Logout</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_USER')">
+                    <a class="nav-link" href="#" th:href="@{/cart}">
+                        <img th:src="@{images/cart.jpg}" alt="Logo" width="34" height="auto"/>
+                        <span th:id="items-counter"
+                              th:text="${@cart.isEmpty() ? '0' :
+                                @cart.size()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/ordersInProcess}">
+                        <img th:src="@{/images/orders-for-admin.jpg}" alt="Logo" width="30" height="auto"/>
+                    <!--                    new orders from users that must be processed -->
+                    <span th:text="${@orderUtil.countAllOrdersInProcess()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/adminPanel}" th:text="#{admin.panel}"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-user-orders">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top"/>
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbar9" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar9">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/userOrders?lang=en'}" href="#"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/userOrders?lang=ukr'}" href="#"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="!isAnonymous()">
+                    <span class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                        [[#{user.greeting}]]<span sec:authentication="name"></span></span>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/settings}" th:text="#{user.settings}">Settings</a></li>
+                        <li><a class="dropdown-item" th:href="@{/userOrders}" th:text="#{user.orders}">Orders</a></li>
+                        <li th:if="${!@cart.isEmpty()}">
+                            <a class="dropdown-item" href="#" th:text="#{logout}"
+                               data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</a></li>
+                        <li th:if="${@cart.isEmpty()}">
+                            <a class="dropdown-item" th:href="@{/logout}" th:text="#{logout}">Logout</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_USER')">
+                    <a class="nav-link" href="#" th:href="@{/cart}">
+                        <img th:src="@{images/cart.jpg}" alt="Logo" width="34" height="auto"/>
+                        <span th:id="items-counter"
+                              th:text="${@cart.isEmpty() ? '0' :
+                                @cart.size()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/ordersInProcess}">
+                        <img th:src="@{/images/orders-for-admin.jpg}" alt="Logo" width="30" height="auto"/>
+                    <!--                    new orders from users that must be processed -->
+                    <span th:text="${@orderUtil.countAllOrdersInProcess()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/adminPanel}" th:text="#{admin.panel}"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-admin-edit-user">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{/images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top"/>
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbar10" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar10">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/editUser/' + ${user.id} + '?lang=en'}" href="#"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/editUser/' + ${user.id} + '?lang=ukr'}" href="#"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="!isAnonymous()">
+                    <span class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                        [[#{user.greeting}]]<span sec:authentication="name"></span></span>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/settings}" th:text="#{user.settings}">Settings</a></li>
+                        <li><a class="dropdown-item" th:href="@{/userOrders}" th:text="#{user.orders}">Orders</a></li>
+                        <li th:if="${!@cart.isEmpty()}">
+                            <a class="dropdown-item" href="#" th:text="#{logout}"
+                               data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</a></li>
+                        <li th:if="${@cart.isEmpty()}">
+                            <a class="dropdown-item" th:href="@{/logout}" th:text="#{logout}">Logout</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/ordersInProcess}">
+                        <img th:src="@{/images/orders-for-admin.jpg}" alt="Logo" width="30" height="auto"/>
+                    <!--                    new orders from users that must be processed -->
+                    <span th:text="${@orderUtil.countAllOrdersInProcess()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/adminPanel}" th:text="#{admin.panel}"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-admin-edit-user-address">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{/images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top"/>
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbar11" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar11">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/editAddress/' + ${address.id} + '?lang=en'}" href="#"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/editAddress/' + ${address.id} + '?lang=ukr'}" href="#"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="!isAnonymous()">
+                    <span class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                        [[#{user.greeting}]]<span sec:authentication="name"></span></span>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/settings}" th:text="#{user.settings}">Settings</a></li>
+                        <li><a class="dropdown-item" th:href="@{/userOrders}" th:text="#{user.orders}">Orders</a></li>
+                        <li th:if="${!@cart.isEmpty()}">
+                            <a class="dropdown-item" href="#" th:text="#{logout}"
+                               data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</a></li>
+                        <li th:if="${@cart.isEmpty()}">
+                            <a class="dropdown-item" th:href="@{/logout}" th:text="#{logout}">Logout</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/ordersInProcess}">
+                        <img th:src="@{/images/orders-for-admin.jpg}" alt="Logo" width="30" height="auto"/>
+                    <!--                    new orders from users that must be processed -->
+                    <span th:text="${@orderUtil.countAllOrdersInProcess()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/adminPanel}" th:text="#{admin.panel}"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-list-of-orders">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top">
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#nav12" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav12">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/allOrders?page=' + ${currentPage} + '&lang=en'}"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/allOrders?page=' + ${currentPage} + '&lang=ukr'}"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="!isAnonymous()">
+                    <span class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                        [[#{user.greeting}]]<span sec:authentication="name"></span></span>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/settings}" th:text="#{user.settings}">Settings</a></li>
+                        <li><a class="dropdown-item" th:href="@{/userOrders}" th:text="#{user.orders}">Orders</a></li>
+                        <li th:if="${!@cart.isEmpty()}">
+                            <a class="dropdown-item" href="#" th:text="#{logout}"
+                               data-bs-toggle="modal" data-bs-target="#logoutModal">Logout</a></li>
+                        <li th:if="${@cart.isEmpty()}">
+                            <a class="dropdown-item" th:href="@{/logout}" th:text="#{logout}">Logout</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item" sec:authorize="hasAuthority('ROLE_ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/ordersInProcess}">
+                        <img th:src="@{/images/orders-for-admin.jpg}" alt="Logo" width="30" height="auto"/>
+                        <!--                    new orders from users that must be processed -->
+                        <span th:text="${@orderUtil.countAllOrdersInProcess()}"></span>
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMIN')">
+                    <a class="nav-link" href="#" th:href="@{/adminPanel}" th:text="#{admin.panel}"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-renew">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top">
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbar13" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar13">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/renew?lang=en'}" href="#"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/renew?lang=ukr'}" href="#"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-reset-password-step-1">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top">
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbar14" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar14">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/resetPassword?lang=en'}" href="#"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/resetPassword?lang=ukr'}" href="#"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark" th:fragment="header-reset-password-step-2">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#" th:href="@{/}">
+            <img th:src="@{images/logo-notka.jpg}"
+                 alt="Logo" width="30" height="24" class="d-inline-block align-text-top">
+            NotkaTea
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbar15" aria-controls="navbarSupportedContent"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbar15">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" th:href="@{/}"
+                       th:text="#{main.page}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" th:text="#{new}">What's New</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/blog}" th:text="#{blog}">Blog</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/showAllProductsForSale}" th:text="#{products}">Products</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/payment-and-delivery}" th:text="#{payment-and-delivery}">
+                        Payment and Delivery</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button"
+                       data-bs-toggle="dropdown" aria-expanded="false" th:text="#{chooseLang}">
+                        Choose language
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{'/confirmReset?lang=en'}" href="#"
+                               th:text="#{lang.en}">English</a></li>
+                        <li><a class="dropdown-item" th:href="@{'/confirmReset?lang=ukr'}" href="#"
+                               th:text="#{lang.ukr}">Ukrainian</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" role="search" th:action="@{'/search'}" aria-label="Search">
+                <input class="form-control me-2" type="text" th:placeholder="#{search.description}"
+                       th:name="search" aria-label="Search">
+                <button class="btn btn-outline-success me-4" type="submit" th:text="#{search}">Search</button>
+            </form>
+            <ul class="navbar-nav mb-2 mb-lg-0">
+                <li class="nav-item dropdown" sec:authorize="isAnonymous()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                       aria-expanded="false" th:text="#{login.register}">
+                        Login/Register
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/login}" th:text="#{login}">Login</a></li>
+                        <li><a class="dropdown-item" th:href="@{/register}" th:text="#{register}">Register</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+</body>
+</html>

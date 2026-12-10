@@ -1,0 +1,5 @@
+*
+!pom.xml
+!src
+src/main/resources/credentials.json
+src/main/resources/.env

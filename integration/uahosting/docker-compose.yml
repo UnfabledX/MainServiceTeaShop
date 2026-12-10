@@ -1,151 +1,78 @@
+# Production stack. Lives in /opt/teashop on the server next to .env (see .env.example)
+# and google-service-account.json. Only nginx is reachable from outside.
 name: teashop-project
 services:
   database:
-    container_name: general_database
-    image: postgres:17.2
-    restart: on-failure
+    image: postgres:17-alpine
+    restart: unless-stopped
     environment:
       TZ: Europe/Kyiv
       POSTGRES_DB: teashop
       POSTGRES_USER: ${DATABASE_USER}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
-    env_file:
-      - .env
-    ports:
-      - "5501:5432"
     volumes:
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
-      - postgres-data:/var/lib/postgresql/data
+      - teashop-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d teashop"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
     networks:
-      - teashop_network
+      - backend
 
-  eureka:
-    container_name: eureka_service
-    image: unfabled/teashop:eureka_service-0.0.2
-    restart: on-failure
-    networks:
-      - teashop_network
-
-  main-teashop-service:
-    container_name: main_service
-    image: unfabled/teashop:main_service-0.0.2
-    restart: on-failure
+  app:
+    image: ${TEASHOP_IMAGE:-ghcr.io/unfabledx/mainserviceteashop:latest}
+    restart: unless-stopped
     environment:
-      BLOG_URL: ${BLOG_URL}
-      DATABASE_URL: ${DATABASE_URL}
+      SPRING_PROFILES_ACTIVE: prod
+      TZ: Europe/Kyiv
+      APP_BASE_URL: ${APP_BASE_URL}
+      DATABASE_URL: jdbc:postgresql://database:5432/teashop
       DATABASE_USER: ${DATABASE_USER}
       DATABASE_PASSWORD: ${DATABASE_PASSWORD}
-      EMAIL_PASSWORD: ${EMAIL_PASSWORD}
       EMAIL_USERNAME: ${EMAIL_USERNAME}
+      EMAIL_PASSWORD: ${EMAIL_PASSWORD}
       EMAIL_ADMIN: ${EMAIL_ADMIN}
+      GOOGLE_CREDENTIALS_FILE: ${GOOGLE_CREDENTIALS_FILE:-/run/secrets/google-service-account}
       GOOGLE_SHEET_ID: ${GOOGLE_SHEET_ID}
       GOOGLE_FOLDER_ID: ${GOOGLE_FOLDER_ID}
-      GOOGLE_SHEET_RANGE: ${GOOGLE_SHEET_RANGE}
-      WEBCLIENT_TIMEOUT: ${WEBCLIENT_TIMEOUT}
-      SECRET_KEY: ${SECRET_KEY}
-    env_file:
-      - .env
+      GOOGLE_SHEET_RANGE: ${GOOGLE_SHEET_RANGE:-Products!A2:F}
+      CONTACT_TRIES_THRESHOLD: ${CONTACT_TRIES_THRESHOLD:-3}
+    secrets:
+      - google-service-account
     depends_on:
-      eureka:
-        condition: service_started
       database:
-        condition: service_started
-    ports:
-      - "8080:8080"
-      - "8888:8888"
+        condition: service_healthy
     networks:
-      - teashop_network
-
-  order-teashop-service:
-    container_name: order_service
-    image: unfabled/teashop:order_service-0.0.2
-    restart: on-failure
-    environment:
-      DATABASE_URL: ${DATABASE_URL}
-      DATABASE_USER: ${DATABASE_USER}
-      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
-    env_file:
-      - .env
-    depends_on:
-      eureka:
-        condition: service_started
-      database:
-        condition: service_started
-    networks:
-      - teashop_network
-
-  media-teashop-service:
-    container_name: media_service
-    image: unfabled/teashop:media_service-0.0.2
-    restart: on-failure
-    environment:
-      DATABASE_URL: ${DATABASE_URL}
-      DATABASE_USER: ${DATABASE_USER}
-      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
-    env_file:
-      - .env
-    depends_on:
-      eureka:
-        condition: service_started
-      database:
-        condition: service_started
-    networks:
-      - teashop_network
-
-  blog-teashop-service:
-    container_name: blog_service
-    image: unfabled/teashop:blog_service-0.0.2
-    restart: on-failure
-    environment:
-      DATABASE_URL: ${DATABASE_URL}
-      DATABASE_USER: ${DATABASE_USER}
-      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
-      WEBCLIENT_TIMEOUT: ${WEBCLIENT_TIMEOUT}
-      SECRET_KEY: ${SECRET_KEY}
-      TEASHOP_URL: ${TEASHOP_URL}
-      EMAIL_PASSWORD: ${EMAIL_PASSWORD}
-      EMAIL_USERNAME: ${EMAIL_USERNAME}
-      EMAIL_ADMIN: ${EMAIL_ADMIN}
-      CONTACT_TRIES_THRESHOLD: ${CONTACT_TRIES_THRESHOLD}
-    env_file:
-      - .env
-    depends_on:
-      eureka:
-        condition: service_started
-      database:
-        condition: service_started
-    ports:
-      - "8081:8081"
-    networks:
-      - teashop_network
+      - backend
+      - frontend
 
   nginx:
-    image: nginx:latest
-    container_name: nginx
+    image: nginx:1.27-alpine
+    restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf
-      - /etc/letsencrypt/live/notka-teas.store/fullchain.pem:/etc/letsencrypt/live/notka-teas.store/fullchain.pem
-      - /etc/letsencrypt/live/notka-teas.store/privkey.pem:/etc/letsencrypt/live/notka-teas.store/privkey.pem
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - /etc/letsencrypt/live/notka-teas.store/fullchain.pem:/etc/letsencrypt/live/notka-teas.store/fullchain.pem:ro
+      - /etc/letsencrypt/live/notka-teas.store/privkey.pem:/etc/letsencrypt/live/notka-teas.store/privkey.pem:ro
       - /var/log/nginx:/var/log/nginx
     depends_on:
-      eureka:
-        condition: service_started
-      database:
-        condition: service_started
-      blog-teashop-service:
-        condition: service_started
-      main-teashop-service:
-        condition: service_started
+      - app
     networks:
-      - teashop_network
+      - frontend
+
+secrets:
+  google-service-account:
+    # must be readable by the container user: chmod 644 or chown to the image's teashop user
+    file: ./google-service-account.json
 
 volumes:
-  postgres-data:
-    name: postgres-data
+  # A new volume: the monolith starts from a fresh schema.
+  teashop-db:
 
 networks:
-  teashop_network:
-    driver: bridge
+  backend:
+    internal: true
+  frontend:

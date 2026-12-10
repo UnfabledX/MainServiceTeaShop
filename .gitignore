@@ -82,8 +82,6 @@ nb-configuration.xml
 .DS_Store
 /docker-local/.env
 /tokens/StoredCredential
-/src/main/resources/credentials.json
-/tokens_folder/StoredCredential
 /.env
 /src/main/resources/.env
 /integration/aws/.env
@@ -91,3 +89,5 @@ nb-configuration.xml
 /database/
 /integration/google/.env
 /integration/uahosting/.env
+/integration/uahosting/google-service-account.json
+*service-account*.json

@@ -44,7 +44,7 @@
         </tr>
         <tr>
             <td colspan="3" th:text="#{total.all}" style="text-align: right">Total:</td>
-            <td th:text="${@priceCalculator.summarizeAll(productIdAndCount)}  + ' '  + #{currency}"></td>
+            <td th:text="${@priceCalculator.summarize(products, productIdAndCount)}  + ' '  + #{currency}"></td>
         </tr>
         </tbody>
     </table>
@@ -107,8 +107,6 @@
             </td>
         </tr>
     </table>
-    <h4><a th:href="${changeOrderStatusToFulfilled}" href="#" th:text="#{change.order.toFulfilled}"
-           style="font-weight: bold">Change order status to FULFILLED</a></h4>
     <h4><a th:href="${ordersInProcess}" href="#" th:text="#{see.orders.onSite}" style="font-weight: bold">
         See all IN PROGRESS orders on site</a></h4>
     <p>
