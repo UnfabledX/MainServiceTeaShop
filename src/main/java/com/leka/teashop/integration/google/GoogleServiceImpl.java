@@ -55,7 +55,7 @@ class GoogleServiceImpl implements GoogleService {
         try {
             do {
                 FileList result = drive.files().list()
-                        .setQ("'" + properties.folderId() + "' in parents and trashed = false")
+                        .setQ("'" + properties.folderId() + "' in parents and mimeType contains 'image/' and trashed = false")
                         .setSupportsAllDrives(true)
                         .setIncludeItemsFromAllDrives(true)
                         .setPageSize(100)
