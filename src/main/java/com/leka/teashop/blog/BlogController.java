@@ -34,6 +34,7 @@ public class BlogController {
 
     private final PostService postService;
     private final PostPageCounter counter;
+    private final PostLanguageSwitcher languageSwitcher;
 
     @GetMapping({"", "/", "/main"})
     public String getMainPage(Model model) {
@@ -52,13 +53,18 @@ public class BlogController {
 
     @GetMapping("/about")
     public String getAbout(Model model) {
-        model.addAttribute("post", postService.getPostByTitle(ABOUT_ME_TITLE));
+        PostResponse post = postService.getPostByTitle(ABOUT_ME_TITLE);
+        model.addAttribute("post", post);
+        model.addAttribute("content", languageSwitcher.defineLanguageOf(post.getContent()));
         return "blog/about";
     }
 
     @GetMapping("/post/{postId}")
     public String getPost(@PathVariable Long postId, Model model) {
-        model.addAttribute("post", postService.getPostById(postId));
+        PostResponse post = postService.getPostById(postId);
+        model.addAttribute("post", post);
+        // HTML for the visitor's language; th:utext may not call beans (Thymeleaf restricted mode)
+        model.addAttribute("content", languageSwitcher.defineLanguageOf(post.getContent()));
         return "blog/post";
     }
 
