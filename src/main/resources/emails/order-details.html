@@ -44,7 +44,7 @@
         </tr>
         <tr>
             <td colspan="3" th:text="#{total.all}" style="text-align: right">Total:</td>
-            <td th:text="${@priceCalculator.summarizeAll(productIdAndCount)}  + ' '  + #{currency}"></td>
+            <td th:text="${@priceCalculator.summarize(products, productIdAndCount)}  + ' '  + #{currency}"></td>
         </tr>
         </tbody>
     </table>

@@ -91,3 +91,5 @@ nb-configuration.xml
 /database/
 /integration/google/.env
 /integration/uahosting/.env
+/integration/uahosting/google-service-account.json
+*service-account*.json
