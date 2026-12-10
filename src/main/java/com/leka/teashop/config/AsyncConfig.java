@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.i18n.LocaleContext;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.context.i18n.SimpleLocaleContext;
 import org.springframework.core.task.TaskDecorator;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -21,7 +22,10 @@ public class AsyncConfig {
     @Bean
     public TaskDecorator localeTaskDecorator() {
         return runnable -> {
-            LocaleContext localeContext = LocaleContextHolder.getLocaleContext();
+            // Resolve the locale now, on the request thread. The holder's context may be lazy
+            // (SessionLocaleResolver reads the session on demand), and by the time the task runs
+            // the request has been recycled by Tomcat.
+            LocaleContext localeContext = new SimpleLocaleContext(LocaleContextHolder.getLocale());
             return () -> {
                 LocaleContext previous = LocaleContextHolder.getLocaleContext();
                 try {
