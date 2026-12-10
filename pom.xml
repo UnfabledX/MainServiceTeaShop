@@ -27,6 +27,19 @@
         <webjars-bootstrap.version>5.3.3</webjars-bootstrap.version>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- keeps google-auth-library-credentials and -oauth2-http on the same version -->
+            <dependency>
+                <groupId>com.google.auth</groupId>
+                <artifactId>google-auth-library-bom</artifactId>
+                <version>${google-auth.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <!-- Web & views -->
         <dependency>
@@ -107,7 +120,6 @@
         <dependency>
             <groupId>com.google.auth</groupId>
             <artifactId>google-auth-library-oauth2-http</artifactId>
-            <version>${google-auth.version}</version>
         </dependency>
 
         <!-- Utilities -->
