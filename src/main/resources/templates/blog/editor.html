@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main}, 'blog')}">
+<head>
+    <title th:text="#{|editor.title.${mode}|}">New post — NotkaTea</title>
+</head>
+<body>
+<!--/* One editor for a new post (mode "new"), an existing post ("edit") and the "About me" page ("about"). */-->
+<main id="content" class="container page editor">
+    <div class="stack page-title">
+        <a class="eyebrow" th:href="@{/blog}" th:text="#{posts.crumb}">Blog</a>
+        <h1 th:text="#{|editor.heading.${mode}|}">New post</h1>
+    </div>
+
+    <form class="form" method="post" enctype="multipart/form-data" th:action="@{${formAction}}"
+          th:object="${post}" novalidate>
+        <div class="alert alert-error" role="alert" th:if="${#fields.hasAnyErrors()}">
+            <p th:text="#{editor.fixErrors}">Check the highlighted fields.</p>
+            <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">Please check image names.</p>
+        </div>
+        <input type="hidden" th:if="${mode == 'about'}" th:field="*{id}">
+
+        <div class="editor-langs">
+            <fieldset class="card-panel form" th:each="lang : ${ {'UA', 'EN'} }">
+                <legend th:text="${lang == 'UA'} ? #{editor.ukrainian} : #{editor.english}">Ukrainian</legend>
+                <label class="field"><span th:text="#{editor.postTitle}">Title</span>
+                    <input th:field="*{title__${lang}__}" th:readonly="${mode == 'about'}" required
+                           th:attr="aria-invalid=${#fields.hasErrors('title' + lang)}">
+                    <span class="field-error" th:errors="*{title__${lang}__}"></span>
+                </label>
+                <label class="field"><span th:text="#{editor.postSubtitle}">Subtitle</span>
+                    <textarea th:field="*{subtitle__${lang}__}" rows="2" required
+                              th:attr="aria-invalid=${#fields.hasErrors('subtitle' + lang)}"></textarea>
+                    <span class="field-error" th:errors="*{subtitle__${lang}__}"></span>
+                </label>
+                <label class="field"><span th:text="#{editor.content}">Text (HTML)</span>
+                    <textarea class="code" th:field="*{content__${lang}__}" rows="18" required spellcheck="true"
+                              th:attr="aria-invalid=${#fields.hasErrors('content' + lang)}"></textarea>
+                    <span class="field-error" th:errors="*{content__${lang}__}"></span>
+                </label>
+            </fieldset>
+        </div>
+
+        <div class="form-grid">
+            <div class="field">
+                <label for="backgroundImage" th:text="#{editor.cover}">Cover photo</label>
+                <img class="editor-cover" th:if="${mode != 'new' and post.backgroundImageId != null}"
+                     th:src="@{/image/{id}(id=${post.backgroundImageId})}" alt="" width="320" height="137">
+                <input type="file" id="backgroundImage" name="backgroundImage" accept="image/*">
+                <span class="hint" th:text="${mode == 'new'} ? #{editor.coverHint} : #{editor.coverReplace}">A wide photo.</span>
+            </div>
+            <div class="field" th:if="${mode != 'about'}">
+                <label for="postImages" th:text="#{editor.images}">Photos for the text</label>
+                <input type="file" id="postImages" name="postImages" accept="image/*" multiple>
+                <span class="hint" th:text="#{editor.imagesHint}">Refer to a photo by its file name.</span>
+                <span class="hint" th:if="${mode == 'edit'}" th:text="#{editor.imagesReplace}">Unused photos are deleted.</span>
+            </div>
+        </div>
+
+        <details class="editor-help">
+            <summary th:text="#{editor.help}">How to format the text</summary>
+            <dl>
+                <dt th:text="#{editor.help.paragraph}">Paragraph</dt>
+                <dd><code>&lt;p&gt;Ферментоване листя м’якше за чорний чай.&lt;/p&gt;</code></dd>
+                <dt th:text="#{editor.help.heading}">Section heading</dt>
+                <dd><code>&lt;h2&gt;Скільки листя і якої води&lt;/h2&gt;</code></dd>
+                <dt th:text="#{editor.help.quote}">Quote</dt>
+                <dd><code>&lt;blockquote&gt;Перший настій — найароматніший.&lt;/blockquote&gt;</code></dd>
+                <dt th:text="#{editor.help.image}">Photo with a caption</dt>
+                <dd><code>&lt;figure&gt;&lt;img src="@{leaves.jpg}" alt="Листя малини"&gt;&lt;figcaption&gt;Листя після ферментації&lt;/figcaption&gt;&lt;/figure&gt;</code></dd>
+                <dt th:text="#{editor.help.product}">Link to a product</dt>
+                <dd><code>&lt;a href="/products/12"&gt;Чай «Вечірня колисанка»&lt;/a&gt;</code></dd>
+            </dl>
+        </details>
+
+        <div class="row">
+            <button class="btn btn-lg" type="submit"
+                    th:text="${mode == 'new'} ? #{editor.publish} : #{editor.save}">Publish</button>
+            <a class="btn btn-ghost btn-lg" th:href="@{${cancelUrl}}" th:text="#{editor.cancel}">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

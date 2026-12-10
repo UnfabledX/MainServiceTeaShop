@@ -75,11 +75,12 @@ class PageRenderingTest extends IntegrationTest {
                     "/catalog?q=nothing-like-this", "/catalog?type=nonsense", "/products/" + product.getId(),
                     "/cart", "/payment-and-delivery", "/login",
                     "/register", "/resetPassword", "/renew", "/blog", "/blog/about", "/blog/contact",
-                    "/blog/post/" + postId, "/blog/loadMorePosts"}) {
+                    "/blog/post/" + postId, "/blog?page=2"}) {
                 render(get(page).param("lang", lang));
             }
             render(get("/catalog").param("lang", lang).session(session).with(user(customer)));
             render(get("/catalog").param("more", "true").header("HX-Request", "true").param("lang", lang));
+            render(get("/blog?more=true").header("HX-Request", "true").param("lang", lang));
             render(post("/cart/add").header("HX-Request", "true").param("id", product.getId().toString())
                     .param("lang", lang).with(csrf()));
             MvcResult notFound = mvc.perform(get("/error").param("lang", lang).accept(MediaType.TEXT_HTML)
