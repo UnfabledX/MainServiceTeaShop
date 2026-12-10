@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<footer class="site-footer" th:fragment="footer">
+    <div class="container cols">
+        <div class="stack">
+            <a class="brand" th:href="@{/}">
+                <img th:src="@{/images/logo-notka.jpg}" alt="" width="44" height="44">
+                <span th:text="#{site.name}">NotkaTea</span>
+            </a>
+            <p class="about" th:text="#{site.tagline}">Handmade teas, herbs, jams and pickled mushrooms.</p>
+        </div>
+        <nav th:aria-label="#{footer.shop}">
+            <h2 th:text="#{footer.shop}">Shop</h2>
+            <ul>
+                <li><a th:href="@{/catalog(type=TEA)}" th:text="#{nav.tea}">Teas</a></li>
+                <li><a th:href="@{/catalog(type=HERBS)}" th:text="#{nav.herbs}">Herbs</a></li>
+                <li><a th:href="@{/catalog(type=JAMS)}" th:text="#{nav.jams}">Jams</a></li>
+                <li><a th:href="@{/catalog(type=MUSHROOMS)}" th:text="#{nav.mushrooms}">Mushrooms</a></li>
+                <li><a th:href="@{/catalog(type=OTHERS)}" th:text="#{nav.others}">Other</a></li>
+            </ul>
+        </nav>
+        <nav th:aria-label="#{footer.info}">
+            <h2 th:text="#{footer.info}">Information</h2>
+            <ul>
+                <li><a th:href="@{/payment-and-delivery}" th:text="#{nav.delivery}">Payment &amp; delivery</a></li>
+                <li><a th:href="@{/blog}" th:text="#{nav.blog}">Blog</a></li>
+                <li><a th:href="@{/blog/about}" th:text="#{nav.about}">About me</a></li>
+                <li><a th:href="@{/blog/contact}" th:text="#{nav.contact}">Write to us</a></li>
+            </ul>
+        </nav>
+        <div>
+            <h2 th:text="#{footer.social}">Follow us</h2>
+            <ul class="social">
+                <li>
+                    <a href="https://www.instagram.com/notka.teas/" rel="noopener">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                        Instagram · @notka.teas
+                    </a>
+                </li>
+                <li>
+                    <a href="https://www.facebook.com/notka.teas" rel="noopener">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8Z"/></svg>
+                        Facebook · notka.teas
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="legal">
+        <div class="container">
+            <span th:text="|© ${#dates.year(#dates.createNow())} NotkaTea|">© NotkaTea</span>
+            <span th:text="#{footer.prices}">Prices in hryvnias and euros</span>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

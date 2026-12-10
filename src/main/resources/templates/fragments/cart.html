@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!--/* Answer to "add to cart" from a card or the product page: replaces the button,
+       and updates the number on the cart button in the header. */-->
+<th:block th:fragment="added">
+    <a class="btn btn-outline btn-sm" th:href="@{/cart}" role="status">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+        <span th:text="#{product.added}">Added to the cart</span>
+    </a>
+    <span th:replace="~{fragments/header :: cartBadge(true)}"></span>
+</th:block>
+
+<!--/* Answer to a change in the cart page: the items and the summary, plus the header number. */-->
+<th:block th:fragment="updated">
+    <div th:replace="~{cart :: items}"></div>
+    <aside th:replace="~{cart :: summary(true)}"></aside>
+    <span th:replace="~{fragments/header :: cartBadge(true)}"></span>
+</th:block>
+
+</body>
+</html>

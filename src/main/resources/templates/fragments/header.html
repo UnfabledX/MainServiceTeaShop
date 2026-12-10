@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!--/* The site header: one for every page. nav = the active menu item. */-->
+<header class="site-header" th:fragment="header(nav)"
+        th:with="english=${#locale.language == 'en'},
+                 urlUa=${langUrls != null ? langUrls.ukr : '?lang=ukr'},
+                 urlEn=${langUrls != null ? langUrls.en : '?lang=en'}">
+    <div class="container bar">
+        <a class="brand" th:href="@{/}">
+            <img th:src="@{/images/logo-notka.jpg}" alt="" width="40" height="40">
+            <span th:text="#{site.name}">NotkaTea</span>
+        </a>
+
+        <nav class="nav" id="main-nav" th:aria-label="#{header.mainMenu}">
+            <a th:replace="~{fragments/header :: navLinks(${nav}, '')}"></a>
+        </nav>
+
+        <div class="header-tools">
+            <div class="lang desk" role="group" th:aria-label="#{header.language}">
+                <a th:href="${urlUa}" lang="uk" hreflang="uk" th:aria-current="${!english}">UA</a>
+                <a th:href="${urlEn}" lang="en" hreflang="en" th:aria-current="${english}">EN</a>
+            </div>
+
+            <a class="icon-btn desk" sec:authorize="isAnonymous()" th:href="@{/login}"
+               th:title="#{header.signIn}" th:aria-label="#{header.signIn}">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+            </a>
+
+            <details class="menu desk" sec:authorize="isAuthenticated()">
+                <summary class="icon-btn" th:title="#{header.account}" th:aria-label="#{header.account}">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+                </summary>
+                <div class="menu-panel">
+                    <th:block th:replace="~{fragments/header :: accountLinks}"></th:block>
+                </div>
+            </details>
+
+            <a class="cart-btn" sec:authorize="!hasRole('ADMIN')" th:href="@{/cart}"
+               th:with="cartCount=${@cart.totalQuantity()}" th:aria-label="#{header.cartItems(${cartCount})}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+                <span class="label" th:text="#{header.cart}">Cart</span>
+                <span th:replace="~{fragments/header :: cartBadge(false)}"></span>
+            </a>
+
+            <button class="icon-btn burger" type="button" aria-controls="drawer" aria-expanded="false"
+                    data-drawer-toggle th:aria-label="#{header.menu}">
+                <svg class="icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <nav class="drawer" id="drawer" hidden th:aria-label="#{header.menu}">
+        <a th:replace="~{fragments/header :: navLinks(${nav}, 'item')}"></a>
+        <div class="drawer-tools">
+            <div class="lang" role="group" th:aria-label="#{header.language}">
+                <a th:href="${urlUa}" lang="uk" hreflang="uk" th:aria-current="${!english}">UA</a>
+                <a th:href="${urlEn}" lang="en" hreflang="en" th:aria-current="${english}">EN</a>
+            </div>
+            <a class="btn btn-outline btn-sm" sec:authorize="isAnonymous()" th:href="@{/login}"
+               th:text="#{header.signIn}">Sign in</a>
+        </div>
+        <div class="menu-panel"
+             sec:authorize="isAuthenticated()">
+            <th:block th:replace="~{fragments/header :: accountLinks}"></th:block>
+        </div>
+    </nav>
+
+    <dialog id="logout-dialog" sec:authorize="isAuthenticated()" th:if="${!@cart.isEmpty()}"
+            aria-labelledby="logout-title">
+        <h2 id="logout-title" th:text="#{logout.title}">Sign out?</h2>
+        <p th:text="#{logout.text}">Your cart still has products.</p>
+        <form class="row" method="post" th:action="@{/logout}">
+            <button class="btn btn-ghost" type="button" data-dialog-close th:text="#{logout.cancel}">Stay</button>
+            <button class="btn btn-danger" type="submit" th:text="#{logout.confirm}">Sign out anyway</button>
+        </form>
+    </dialog>
+</header>
+
+<!--/* Main menu links, shared by the desktop row and the phone drawer. */-->
+<th:block th:fragment="navLinks(nav, cls)">
+    <a th:class="${cls}" th:href="@{/catalog}" th:aria-current="${nav == 'catalog'} ? 'page'"
+       th:text="#{nav.catalog}">Catalog</a>
+    <a th:class="${cls}" th:href="@{/catalog(type=TEA)}" th:aria-current="${nav == 'TEA'} ? 'page'"
+       th:text="#{nav.tea}">Teas</a>
+    <a th:class="${cls}" th:href="@{/catalog(type=HERBS)}" th:aria-current="${nav == 'HERBS'} ? 'page'"
+       th:text="#{nav.herbs}">Herbs</a>
+    <a th:class="${cls}" th:href="@{/catalog(type=JAMS)}" th:aria-current="${nav == 'JAMS'} ? 'page'"
+       th:text="#{nav.jams}">Jams</a>
+    <a th:class="${cls}" th:href="@{/blog}" th:aria-current="${nav == 'blog'} ? 'page'"
+       th:text="#{nav.blog}">Blog</a>
+    <a th:class="${cls}" th:href="@{/payment-and-delivery}" th:aria-current="${nav == 'delivery'} ? 'page'"
+       th:text="#{nav.delivery}">Payment &amp; delivery</a>
+</th:block>
+
+<!--/* Links of a signed-in user: the account menu on desktop, the end of the drawer on phones. */-->
+<th:block th:fragment="accountLinks">
+    <p class="menu-title" th:text="#{header.hello(${#authentication.name})}">Hello</p>
+    <a th:href="@{/settings}" th:text="#{header.settings}">Settings</a>
+    <a sec:authorize="!hasRole('ADMIN')" th:href="@{/userOrders}" th:text="#{header.orders}">My orders</a>
+    <th:block sec:authorize="hasRole('ADMIN')">
+        <a th:href="@{/adminPanel}" th:text="#{header.adminPanel}">Admin panel</a>
+        <a th:href="@{/ordersInProcess}">
+            <span th:text="#{header.newOrders}">New orders</span>&nbsp;
+            <span class="badge" th:text="${@orderUtil.countAllOrdersInProcess()}">0</span>
+        </a>
+    </th:block>
+    <hr>
+    <button type="button" th:if="${!@cart.isEmpty()}" data-dialog-open="logout-dialog"
+            th:text="#{header.logout}">Sign out</button>
+    <form th:if="${@cart.isEmpty()}" method="post" th:action="@{/logout}">
+        <button type="submit" th:text="#{header.logout}">Sign out</button>
+    </form>
+</th:block>
+
+<!--/* The number on the cart button. Responses that change the cart send it again with oob = true. */-->
+<span th:fragment="cartBadge(oob)" id="cart-count" class="badge"
+      th:attr="hx-swap-oob=${oob} ? 'true' : null"
+      th:text="${@cart.totalQuantity()}">0</span>
+
+</body>
+</html>

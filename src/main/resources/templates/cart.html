@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: page(~{::title}, ~{::main}, 'none')}">
+<head>
+    <title th:text="#{cart.title}">Cart — NotkaTea</title>
+</head>
+<body>
+<main id="content" class="container page">
+    <h1 class="page-title" th:text="#{cart.heading}">Cart</h1>
+
+    <div class="alerts" th:if="${unavailable != null}">
+        <p class="alert alert-error" th:text="#{cart.unavailable}">
+            One of the products is no longer available.</p>
+    </div>
+
+    <div class="empty" th:if="${cartView.isEmpty()}">
+        <p th:text="#{cart.empty}">Your cart is empty.</p>
+        <p class="actions">
+            <a class="btn" th:href="@{/catalog}" th:text="#{cart.toCatalog}">Go to the catalog</a>
+        </p>
+    </div>
+
+    <div class="cart-layout" th:unless="${cartView.isEmpty()}">
+        <div class="cart-main">
+            <section th:aria-label="#{cart.products}">
+                <div th:fragment="items" id="cart-items" class="cart-items">
+                    <div class="cart-item" th:each="line : ${cartView.lines()}" th:with="p=${line.product()}">
+                        <img th:if="${p.hasImage()}" th:src="@{/image/{id}(id=${p.firstImageId()})}" alt=""
+                             width="96" height="96" loading="lazy">
+                        <img th:unless="${p.hasImage()}" th:src="@{/images/logo-notka.jpg}" alt="" width="96" height="96">
+                        <div class="info">
+                            <div>
+                                <a class="name" th:href="@{/products/{id}(id=${p.id()})}" th:text="${p.name()}">Apricot</a>
+                                <div class="unit" th:text="${p.price()}">135 ₴</div>
+                            </div>
+                            <div class="controls">
+                                <div class="stepper" role="group" th:aria-label="#{product.quantity}">
+                                    <form method="post" th:action="@{/cart/{id}/decrease(id=${p.id()})}"
+                                          th:hx-post="@{/cart/{id}/decrease(id=${p.id()})}"
+                                          hx-target="#cart-items" hx-swap="outerHTML">
+                                        <button type="submit" th:aria-label="#{product.less}"
+                                                th:disabled="${line.quantity() <= 1}">−</button>
+                                    </form>
+                                    <output th:text="${line.quantity()}">1</output>
+                                    <form method="post" th:action="@{/cart/{id}/increase(id=${p.id()})}"
+                                          th:hx-post="@{/cart/{id}/increase(id=${p.id()})}"
+                                          hx-target="#cart-items" hx-swap="outerHTML">
+                                        <button type="submit" th:aria-label="#{product.more}"
+                                                th:disabled="${line.atMaximum()}">+</button>
+                                    </form>
+                                </div>
+                                <span class="sum" th:text="${line.sum()}">135 ₴</span>
+                                <form method="post" th:action="@{/cart/{id}/remove(id=${p.id()})}"
+                                      th:hx-post="@{/cart/{id}/remove(id=${p.id()})}"
+                                      hx-target="#cart-items" hx-swap="outerHTML">
+                                    <button class="icon-btn" type="submit" th:aria-label="#{cart.remove(${p.name()})}">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <form id="checkout" class="form" method="post" th:action="@{/checkout}"
+                  sec:authorize="isAuthenticated()" th:if="${user != null}" novalidate>
+                <h2 th:text="#{checkout.heading}">Delivery</h2>
+                <p class="alert alert-error" th:if="${#fields.hasErrors('${user.*}') or #fields.hasErrors('${address.*}')}"
+                   th:text="#{checkout.fixErrors}">Please check the highlighted fields.</p>
+                <div class="form-grid" th:object="${user}">
+                    <label class="field"><span th:text="#{checkout.firstName}">First name</span>
+                        <input th:field="*{firstName}" autocomplete="given-name" required
+                               th:attr="aria-invalid=${#fields.hasErrors('firstName')}">
+                        <span class="field-error" th:errors="*{firstName}"></span>
+                    </label>
+                    <label class="field"><span th:text="#{checkout.lastName}">Last name</span>
+                        <input th:field="*{lastName}" autocomplete="family-name" required
+                               th:attr="aria-invalid=${#fields.hasErrors('lastName')}">
+                        <span class="field-error" th:errors="*{lastName}"></span>
+                    </label>
+                    <label class="field"><span th:text="#{checkout.phone}">Phone</span>
+                        <input th:field="*{phone}" type="tel" autocomplete="tel" placeholder="+380 50 123 4567"
+                               th:attr="aria-invalid=${#fields.hasErrors('phone')}">
+                        <span class="field-error" th:errors="*{phone}"></span>
+                    </label>
+                </div>
+                <div class="form-grid" th:object="${address}">
+                    <label class="field"><span th:text="#{checkout.country}">Country</span>
+                        <input th:field="*{country}" autocomplete="country-name"
+                               th:attr="aria-invalid=${#fields.hasErrors('country')}">
+                        <span class="field-error" th:errors="*{country}"></span>
+                    </label>
+                    <label class="field"><span th:text="#{checkout.region}">Region</span>
+                        <input th:field="*{region}" autocomplete="address-level1">
+                    </label>
+                    <label class="field"><span th:text="#{checkout.city}">City</span>
+                        <input th:field="*{city}" autocomplete="address-level2" required
+                               th:attr="aria-invalid=${#fields.hasErrors('city')}">
+                        <span class="field-error" th:errors="*{city}"></span>
+                    </label>
+                    <label class="field"><span th:text="#{checkout.carrier}">Delivery service</span>
+                        <select th:field="*{operatorName}" th:attr="aria-invalid=${#fields.hasErrors('operatorName')}">
+                            <option value="Нова пошта" th:text="#{checkout.carrier.novaPoshta}">Nova Poshta</option>
+                            <option value="Укрпошта" th:text="#{checkout.carrier.ukrposhta}">Ukrposhta</option>
+                        </select>
+                        <span class="field-error" th:errors="*{operatorName}"></span>
+                    </label>
+                    <label class="field"><span th:text="#{checkout.department}">Branch number</span>
+                        <input th:field="*{numberOfDepartment}" inputmode="numeric"
+                               th:attr="aria-invalid=${#fields.hasErrors('numberOfDepartment')}">
+                        <span class="field-error" th:errors="*{numberOfDepartment}"></span>
+                    </label>
+                    <label class="field"><span th:text="#{checkout.zip}">Postal code</span>
+                        <input th:field="*{zipCode}" inputmode="numeric" autocomplete="postal-code"
+                               th:attr="aria-invalid=${#fields.hasErrors('zipCode')}">
+                        <span class="field-error" th:errors="*{zipCode}"></span>
+                    </label>
+                </div>
+                <label class="field" th:object="${address}"><span th:text="#{checkout.comment}">Order comment</span>
+                    <textarea th:field="*{deliveryDetails}" maxlength="250"></textarea>
+                    <span class="field-error" th:errors="*{deliveryDetails}"></span>
+                </label>
+                <p class="hint" th:text="#{checkout.saved}">We will save these details.</p>
+            </form>
+        </div>
+
+        <aside th:fragment="summary(oob)" id="cart-summary" class="summary" th:aria-label="#{cart.summary}"
+               th:attr="hx-swap-oob=${oob} ? 'true' : null">
+            <h2 th:text="#{cart.summary}">Summary</h2>
+            <div class="line"><span th:text="#{cart.items}">Items</span><span th:text="${cartView.count()}">2</span></div>
+            <div class="line"><span th:text="#{cart.shipping}">Shipping</span><span th:text="#{cart.shippingValue}">carrier rates</span></div>
+            <div class="total"><span th:text="#{cart.total}">Total</span><strong th:text="${cartView.total()}">295 ₴</strong></div>
+            <button class="btn btn-gold btn-lg" type="submit" form="checkout"
+                    sec:authorize="isAuthenticated()" th:text="#{cart.checkout}">Confirm order</button>
+            <a class="btn btn-gold btn-lg" th:href="@{/checkout}"
+               sec:authorize="isAnonymous()" th:text="#{cart.signInToOrder}">Sign in to order</a>
+            <small th:text="#{cart.note}">After you confirm, we will e-mail you the order details.</small>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

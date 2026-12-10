@@ -14,7 +14,7 @@ class TeaShopApplicationTest extends IntegrationTest {
     void publicPagesRender() throws Exception {
         createProduct("100.00");
         mvc.perform(get("/")).andExpect(status().isOk());
-        mvc.perform(get("/showAllProductsForSale")).andExpect(status().isOk());
+        mvc.perform(get("/catalog")).andExpect(status().isOk());
         mvc.perform(get("/payment-and-delivery")).andExpect(status().isOk());
         mvc.perform(get("/login")).andExpect(status().isOk());
         mvc.perform(get("/register")).andExpect(status().isOk());

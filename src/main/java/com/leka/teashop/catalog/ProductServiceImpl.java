@@ -10,10 +10,19 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Order;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -26,6 +35,7 @@ import static com.leka.teashop.catalog.ProductStatus.PRESENT;
 @RequiredArgsConstructor
 public class ProductServiceImpl implements ProductService {
 
+    private static final double SEARCH_SIMILARITY = 0.55;
     private static final Set<String> SORTABLE_FIELDS = Set.of("name", "priceUA", "priceEU", "type", "status", "id");
 
     private final ProductRepository productRepository;
@@ -93,28 +103,66 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<ProductDto> getAllProductsForSale(PageContext context, Map<String, Boolean> filters) {
-        List<ProductType> types = filters.entrySet().stream()
-                .filter(Map.Entry::getValue)
-                .map(entry -> ProductType.valueOf(entry.getKey()))
-                .toList();
-        if (types.isEmpty()) {
-            return getAllProductsForSale(context);
-        }
-        return productRepository.findByStatusAndTypeIn(PRESENT, types, sortedPage(context))
+    public Page<ProductDto> findForSale(ProductType type, String search, CatalogSort sort, int pageNo, int pageSize) {
+        String term = search == null || search.isBlank() ? null : search.strip();
+        Specification<Product> forSale = (root, query, cb) -> {
+            List<Predicate> where = new ArrayList<>();
+            where.add(cb.equal(root.get("status"), PRESENT));
+            if (type != null) {
+                where.add(cb.equal(root.get("type"), type));
+            }
+            Expression<Double> nameSimilarity = null;
+            if (term != null) {
+                // word_similarity comes from the pg_trgm extension; it forgives typos and word endings.
+                nameSimilarity = cb.function("word_similarity", Double.class, cb.literal(term), root.get("name"));
+                Expression<Double> descriptionSimilarity =
+                        cb.function("word_similarity", Double.class, cb.literal(term), root.get("description"));
+                where.add(cb.or(cb.gt(nameSimilarity, SEARCH_SIMILARITY), cb.gt(descriptionSimilarity, SEARCH_SIMILARITY)));
+            }
+            if (query.getResultType() != Long.class && query.getResultType() != long.class) {
+                query.orderBy(catalogOrder(sort, root, cb, nameSimilarity));
+            }
+            return cb.and(where.toArray(Predicate[]::new));
+        };
+        return productRepository.findAll(forSale, PageRequest.of(Math.max(pageNo - 1, 0), pageSize))
                 .map(productMapper::toDto);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Page<ProductDto> getAllProductsForSale(PageContext context) {
-        return productRepository.findForSaleOrderedByType(unsortedPage(context)).map(productMapper::toDto);
+    public Map<ProductType, Long> countForSaleByType() {
+        Map<ProductType, Long> counts = new EnumMap<>(ProductType.class);
+        for (Object[] row : productRepository.countForSaleByType()) {
+            counts.put((ProductType) row[0], (Long) row[1]);
+        }
+        return counts;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Page<ProductDto> getAllProductsBySearch(String search, PageContext context) {
-        return productRepository.searchForSale(search, unsortedPage(context)).map(productMapper::toDto);
+    public List<ProductDto> findSimilarForSale(ProductType type, Long excludedId, int limit) {
+        return productRepository.findTop8ByStatusAndTypeAndIdNotOrderByName(PRESENT, type, excludedId).stream()
+                .limit(limit)
+                .map(productMapper::toDto)
+                .toList();
+    }
+
+    private static List<Order> catalogOrder(CatalogSort sort, Root<Product> root, CriteriaBuilder cb,
+                                            Expression<Double> nameSimilarity) {
+        Order byName = cb.asc(root.get("name"));
+        return switch (sort) {
+            case NAME -> List.of(byName);
+            case PRICE_ASC -> List.of(cb.asc(root.get("priceUA")), byName);
+            case PRICE_DESC -> List.of(cb.desc(root.get("priceUA")), byName);
+            case DEFAULT -> nameSimilarity != null
+                    ? List.of(cb.desc(nameSimilarity), byName)
+                    : List.of(cb.asc(cb.<ProductType, Integer>selectCase(root.get("type"))
+                            .when(ProductType.TEA, 1)
+                            .when(ProductType.JAMS, 2)
+                            .when(ProductType.MUSHROOMS, 3)
+                            .when(ProductType.HERBS, 4)
+                            .otherwise(5)), byName);
+        };
     }
 
     /**
@@ -140,9 +188,5 @@ public class ProductServiceImpl implements ProductService {
         Sort sort = Sort.Direction.DESC.name().equalsIgnoreCase(context.getSortDirection())
                 ? Sort.by(field).descending() : Sort.by(field).ascending();
         return PageRequest.of(Math.max(context.getPageNo() - 1, 0), context.getPageSize(), sort);
-    }
-
-    private static Pageable unsortedPage(PageContext context) {
-        return PageRequest.of(Math.max(context.getPageNo() - 1, 0), context.getPageSize());
     }
 }

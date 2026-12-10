@@ -1,41 +1,21 @@
 package com.leka.teashop.catalog;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 
-import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
-public interface ProductRepository extends JpaRepository<Product, Long> {
+public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
+
+    /**
+     * Number of products for sale in each category, as (type, count) pairs.
+     */
+    @Query("select p.type, count(p) from Product p where p.status = com.leka.teashop.catalog.ProductStatus.PRESENT group by p.type")
+    List<Object[]> countForSaleByType();
+
+    List<Product> findTop8ByStatusAndTypeAndIdNotOrderByName(ProductStatus status, ProductType type, Long id);
 
     Optional<Product> findByName(String name);
-
-    Page<Product> findByStatusAndTypeIn(ProductStatus status, Collection<ProductType> types, Pageable pageable);
-
-    @Query(value = """
-            select * from products
-            where status = 'PRESENT'
-              and (word_similarity(:search, name) > 0.55 or word_similarity(:search, description) > 0.55)
-            order by word_similarity(:search, name) desc
-            """,
-            countQuery = """
-            select count(*) from products
-            where status = 'PRESENT'
-              and (word_similarity(:search, name) > 0.55 or word_similarity(:search, description) > 0.55)
-            """,
-            nativeQuery = true)
-    Page<Product> searchForSale(String search, Pageable pageable);
-
-    @Query(value = """
-            select * from products
-            where status = 'PRESENT'
-            order by case type
-                when 'TEA' then 1 when 'JAMS' then 2 when 'MUSHROOMS' then 3
-                when 'HERBS' then 4 when 'OTHERS' then 5 else 6 end, name
-            """,
-            countQuery = "select count(*) from products where status = 'PRESENT'",
-            nativeQuery = true)
-    Page<Product> findForSaleOrderedByType(Pageable pageable);
 }

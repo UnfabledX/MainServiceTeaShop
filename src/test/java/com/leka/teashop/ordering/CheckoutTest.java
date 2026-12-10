@@ -43,11 +43,11 @@ class CheckoutTest extends IntegrationTest {
         addToCart(session, customer, black, 1);
         mvc.perform(get("/cart").session(session).with(user(customer))).andExpect(status().isOk());
 
-        mvc.perform(post("/applyDeliveryOptions").session(session).with(user(customer)).with(csrf())
+        mvc.perform(post("/checkout").session(session).with(user(customer)).with(csrf())
                         .param("firstName", "Olena").param("lastName", "Tkachenko").param("phone", "+380501234567")
                         .param("country", "Ukraine").param("city", "Lviv").param("operatorName", "Nova Poshta")
                         .param("numberOfDepartment", "12"))
-                .andExpect(redirectedUrl("/?successOrderCompletion"));
+                .andExpect(redirectedUrl("/?orderPlaced"));
 
         List<Order> orders = ordersOf(customer);
         assertThat(orders).hasSize(1);
@@ -71,7 +71,7 @@ class CheckoutTest extends IntegrationTest {
                 .untilAsserted(() -> verify(mailSender, times(2)).send(any(MimeMessage.class)));
 
         // the cart is empty: a second checkout does not create another order
-        mvc.perform(post("/applyDeliveryOptions").session(session).with(user(customer)).with(csrf())
+        mvc.perform(post("/checkout").session(session).with(user(customer)).with(csrf())
                         .param("firstName", "Olena").param("lastName", "Tkachenko")
                         .param("country", "Ukraine").param("city", "Lviv").param("operatorName", "Nova Poshta"))
                 .andExpect(redirectedUrl("/cart"));
@@ -88,7 +88,7 @@ class CheckoutTest extends IntegrationTest {
         product.setStatus(ProductStatus.DELETED);
         productRepository.save(product);
 
-        mvc.perform(post("/applyDeliveryOptions").session(session).with(user(customer)).with(csrf())
+        mvc.perform(post("/checkout").session(session).with(user(customer)).with(csrf())
                         .param("firstName", "Olena").param("lastName", "Tkachenko")
                         .param("country", "Ukraine").param("city", "Lviv").param("operatorName", "Nova Poshta"))
                 .andExpect(redirectedUrl("/cart"));
@@ -105,7 +105,7 @@ class CheckoutTest extends IntegrationTest {
 
         addToCart(session, customer, product, 1);
 
-        mvc.perform(post("/applyDeliveryOptions").session(session).with(user(customer)).with(csrf())
+        mvc.perform(post("/checkout").session(session).with(user(customer)).with(csrf())
                         .param("firstName", "Olena").param("lastName", "Tkachenko")
                         .param("country", "Ukraine").param("city", "Lviv").param("operatorName", "Nova Poshta"))
                 .andExpect(redirectedUrl("/cart"));
@@ -116,7 +116,7 @@ class CheckoutTest extends IntegrationTest {
     }
 
     private void addToCart(MockHttpSession session, User customer, Product product, int quantity) throws Exception {
-        mvc.perform(post("/addToOrder").session(session).with(user(customer)).with(csrf())
+        mvc.perform(post("/cart/add").session(session).with(user(customer)).with(csrf())
                         .param("id", product.getId().toString())
                         .param("quantity", String.valueOf(quantity)))
                 .andExpect(status().is3xxRedirection());

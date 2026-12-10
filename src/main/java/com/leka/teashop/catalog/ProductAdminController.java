@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -48,7 +49,7 @@ public class ProductAdminController {
         PageContext pageContext = new PageContext(pageNo, pageSize == null ? defaultPageSize : pageSize,
                 sortField, sortDirection);
         Page<ProductDto> dtoList = productService.getAllProductsForAdmin(pageContext);
-        ProductController.addPageAttributes(model, dtoList, pageContext);
+        addPageAttributes(model, dtoList, pageContext);
         return "list-of-products";
     }
 
@@ -102,5 +103,17 @@ public class ProductAdminController {
         }
         productService.updateProduct(id, request, files, deleteImages);
         return "redirect:/allProducts?page=" + page + "&updateSuccess";
+    }
+
+    private static void addPageAttributes(Model model, Page<ProductDto> dtoList, PageContext pageContext) {
+        String sortField = pageContext.getSortField() == null ? "name" : pageContext.getSortField();
+        String sortDir = pageContext.getSortDirection() == null ? "asc" : pageContext.getSortDirection();
+        model.addAttribute("products", dtoList.getContent());
+        model.addAttribute("currentPage", pageContext.getPageNo());
+        model.addAttribute("totalPages", dtoList.getTotalPages());
+        model.addAttribute("totalItems", dtoList.getTotalElements());
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortDir", sortDir);
+        model.addAttribute("reverseSortDir", Sort.Direction.ASC.name().equalsIgnoreCase(sortDir) ? "desc" : "asc");
     }
 }

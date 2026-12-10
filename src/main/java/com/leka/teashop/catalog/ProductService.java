@@ -23,9 +23,23 @@ public interface ProductService {
 
     Page<ProductDto> getAllProductsForAdmin(PageContext pageContext);
 
-    Page<ProductDto> getAllProductsBySearch(String search, PageContext pageContext);
+    /**
+     * Products for sale, optionally of one category and matching a search phrase
+     * (fuzzy, in the name or the description).
+     *
+     * @param type   the category, or null for all
+     * @param search the search phrase, or null or blank for none
+     * @param pageNo the page, counted from 1
+     */
+    Page<ProductDto> findForSale(ProductType type, String search, CatalogSort sort, int pageNo, int pageSize);
 
-    Page<ProductDto> getAllProductsForSale(PageContext pageContext, Map<String, Boolean> filters);
+    /**
+     * Number of products for sale in each category; categories without products are missing.
+     */
+    Map<ProductType, Long> countForSaleByType();
 
-    Page<ProductDto> getAllProductsForSale(PageContext pageContext);
+    /**
+     * Other products for sale of the same category, by name.
+     */
+    List<ProductDto> findSimilarForSale(ProductType type, Long excludedId, int limit);
 }

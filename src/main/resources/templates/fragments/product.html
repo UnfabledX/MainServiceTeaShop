@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* A product card for the catalog and the home page. p is a ProductView. */-->
+<article class="product" th:fragment="card(p)" th:classappend="${!p.available()} ? 'sold-out'">
+    <a class="photo" th:href="@{/products/{id}(id=${p.id()})}" tabindex="-1" aria-hidden="true">
+        <img th:if="${p.hasImage()}" th:src="@{/image/{id}(id=${p.firstImageId()})}" alt=""
+             width="400" height="400" loading="lazy" decoding="async">
+        <span class="tag" th:text="#{|category.tag.${p.type()}|}">Tea</span>
+    </a>
+    <div class="body">
+        <a class="name" th:href="@{/products/{id}(id=${p.id()})}" th:text="${p.name()}">Apricot</a>
+        <div class="buy">
+            <span class="price" th:text="${p.price()}">135 ₴</span>
+            <form th:replace="~{fragments/product :: addButton(${p}, 'btn-sm')}"></form>
+        </div>
+    </div>
+</article>
+
+<!--/* The "To cart" button of a card. htmx swaps it for the "added" state. */-->
+<th:block th:fragment="addButton(p, size)">
+    <form th:if="${p.available()}" class="add-form" method="post" th:action="@{/cart/add}"
+          th:hx-post="@{/cart/add}" hx-target="this" hx-swap="outerHTML">
+        <input type="hidden" name="id" th:value="${p.id()}">
+        <button class="btn btn-herb" th:classappend="${size}" type="submit"
+                th:aria-label="#{product.addNamed(${p.name()})}" th:text="#{product.addShort}">To cart</button>
+    </form>
+    <span th:unless="${p.available()}" class="muted" th:text="#{product.soldOut}">Sold out</span>
+</th:block>
+
+</body>
+</html>
