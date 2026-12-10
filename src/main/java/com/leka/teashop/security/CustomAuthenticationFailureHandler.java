@@ -19,14 +19,11 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
     @Override
     public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response,
                                         AuthenticationException exception) throws IOException {
-        String reason;
-        if (exception instanceof DisabledException) {
-            reason = "userInactive";
-        } else if (exception instanceof LockedException) {
-            reason = "userBanned";
-        } else {
-            reason = "badCredentials";
-        }
+        String reason = switch (exception) {
+            case DisabledException disabled -> "userInactive";
+            case LockedException locked -> "userBanned";
+            default -> "badCredentials";
+        };
         response.sendRedirect(request.getContextPath() + "/login?" + reason);
     }
 }

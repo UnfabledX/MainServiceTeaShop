@@ -12,6 +12,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -48,13 +49,13 @@ class SecurityTest extends IntegrationTest {
     @ValueSource(strings = {"/load", "/blog/editAbout", "/addProduct"})
     void adminActionsRequireLogin(String path) throws Exception {
         mvc.perform(post(path).with(csrf()))
-                .andExpect(redirectedUrlPattern("**/login"));
+                .andExpect(redirectedUrl("/login"));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"/blog/edit-about", "/blog/create-post", "/allUsers", "/allOrders", "/allProducts"})
     void adminPagesRequireAdmin(String path) throws Exception {
-        mvc.perform(get(path)).andExpect(redirectedUrlPattern("**/login"));
+        mvc.perform(get(path)).andExpect(redirectedUrl("/login"));
         mvc.perform(get(path).with(user(createUser(Role.USER)))).andExpect(status().isForbidden());
         mvc.perform(get(path).with(user(createUser(Role.ADMIN)))).andExpect(status().isOk());
     }

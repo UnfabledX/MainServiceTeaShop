@@ -49,10 +49,9 @@ public class NotificationListener {
     public void onAccountEmail(AccountEmailEvent event) {
         try {
             User user = userService.getUser(event.userId());
-            if (event instanceof AccountEmailEvent.VerificationRequested verification) {
-                sendVerification(user, verification.renewal());
-            } else if (event instanceof AccountEmailEvent.PasswordResetRequested) {
-                sendPasswordReset(user);
+            switch (event) {
+                case AccountEmailEvent.VerificationRequested verification -> sendVerification(user, verification.renewal());
+                case AccountEmailEvent.PasswordResetRequested reset -> sendPasswordReset(user);
             }
         } catch (RuntimeException e) {
             log.error("Cannot send account e-mail {}", event, e);

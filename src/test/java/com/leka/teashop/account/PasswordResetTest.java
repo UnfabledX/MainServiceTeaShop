@@ -1,6 +1,7 @@
 package com.leka.teashop.account;
 
 import com.leka.teashop.IntegrationTest;
+import com.leka.teashop.notification.Subjects;
 import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -67,6 +68,22 @@ class PasswordResetTest extends IntegrationTest {
                         .param("password", "other-password")
                         .param("retypePass", "other-password"))
                 .andExpect(redirectedUrl("/login?tokenInvalid"));
+    }
+
+    /**
+     * E-mails are sent on a background (virtual) thread after the request has ended;
+     * they must still use the language the visitor was browsing in.
+     */
+    @Test
+    void emailUsesTheVisitorsLanguage() throws Exception {
+        User user = createUser(Role.USER);
+
+        mvc.perform(post("/resetPassword").with(csrf()).param("email", user.getEmail()).param("lang", "en"))
+                .andExpect(redirectedUrl("/resetPassword?success"));
+
+        ArgumentCaptor<MimeMessage> mail = ArgumentCaptor.forClass(MimeMessage.class);
+        await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> verify(mailSender, atLeastOnce()).send(mail.capture()));
+        assertThat(mail.getValue().getSubject()).isEqualTo(Subjects.SUBJECT_RESET_PASSWORD_EMAIL_EN);
     }
 
     @Test
