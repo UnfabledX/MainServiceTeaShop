@@ -48,6 +48,12 @@ class BlogTest extends IntegrationTest {
     }
 
     @Test
+    void blogPageLinksToAboutMeForEveryVisitor() throws Exception {
+        String html = mvc.perform(get("/blog").param("lang", "uk")).andReturn().getResponse().getContentAsString();
+        assertThat(html).contains("class=\"about-link\" href=\"/blog/about\">Про мене →</a>");
+    }
+
+    @Test
     void postShowsTheVisitorsLanguageDateAndLinkedProducts() throws Exception {
         Product product = createProduct("130");
         String words = IntStream.range(0, 450).mapToObj(i -> "слово").collect(Collectors.joining(" "));

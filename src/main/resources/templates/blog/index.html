@@ -12,6 +12,7 @@
                 <p class="eyebrow" th:text="#{posts.eyebrow}">Tea notes</p>
                 <h1 th:text="#{posts.heading}">Blog</h1>
                 <p class="lead" th:text="#{posts.lead}">Recipes and stories.</p>
+                <a class="about-link" th:href="@{/blog/about}" th:text="#{posts.about}">About me →</a>
             </div>
             <div class="row" sec:authorize="hasRole('ADMIN')">
                 <a class="btn btn-outline btn-sm" th:href="@{/blog/edit-about}" th:text="#{posts.editAbout}">Edit about</a>

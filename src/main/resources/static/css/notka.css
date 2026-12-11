@@ -932,6 +932,7 @@ p { margin: 0; }
 
 .blog-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 36px; }
 .blog-head .stack { max-width: 640px; gap: 12px; }
+.blog-head .about-link { align-self: flex-start; padding: 6px 0; font-weight: 600; font-size: 15px; }
 
 .post-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
 .post-card {
