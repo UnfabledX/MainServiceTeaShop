@@ -51,24 +51,23 @@ public class ProductServiceImpl implements ProductService {
         Product product = productMapper.toEntity(dto);
         uploadedFiles(files).forEach(file -> product.addImage(mediaService.store(file).getId()));
         productRepository.save(product);
-        googleService.insertProductIntoGoogleSheets(product);
-        googleService.insertImagesOfProductIntoGoogleDrive(product, uploadedFiles(files));
+        log.info("Google: {}", googleService.syncProduct(product, null, uploadedFiles(files), false));
     }
 
     @Override
     @Transactional
     public void updateProduct(Long id, ProductDto dto, List<MultipartFile> files, boolean deleteImages) {
         Product product = findById(id);
+        String previousName = product.getName();
         productMapper.update(product, dto);
         List<MultipartFile> newFiles = uploadedFiles(files);
-        if (deleteImages || !newFiles.isEmpty()) {
+        boolean replaceImages = deleteImages || !newFiles.isEmpty();
+        if (replaceImages) {
             removeAllImages(product);
-            googleService.deleteImagesOnDriveOf(product.getId());
         }
         newFiles.forEach(file -> product.addImage(mediaService.store(file).getId()));
         productRepository.save(product);
-        googleService.insertImagesOfProductIntoGoogleDrive(product, newFiles);
-        log.info("Google Sheets: {}", googleService.updateProductRecordInGoogleSheets(product));
+        log.info("Google: {}", googleService.syncProduct(product, previousName, newFiles, replaceImages));
     }
 
     @Override

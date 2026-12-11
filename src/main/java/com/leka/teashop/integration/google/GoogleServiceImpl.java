@@ -81,11 +81,40 @@ class GoogleServiceImpl implements GoogleService {
         }
     }
 
+    /**
+     * Finds the product's row by its name before the edit (then by its current name), so a rename
+     * updates the same row. Photo files use the row's own number from column A; a product with no
+     * row gets a new one with the next free number.
+     */
     @Override
-    public void insertImagesOfProductIntoGoogleDrive(Product product, List<MultipartFile> files) {
+    public String syncProduct(Product product, String previousName, List<MultipartFile> newImages,
+                              boolean replaceImages) {
+        List<List<Object>> rows;
+        try {
+            rows = loadTableOfProducts();
+        } catch (GoogleSyncException e) {
+            log.error("Cannot read the product sheet; product {} not synced", product.getId(), e);
+            return "Google Sheets read failed: " + e.getMessage();
+        }
+        int index = SheetRows.indexOfName(rows, previousName);
+        if (index < 0) {
+            index = SheetRows.indexOfName(rows, product.getName());
+        }
+        String key = index < 0 ? "" : SheetRows.cell(rows.get(index), 0);
+        if (key.isBlank()) {
+            key = SheetRows.nextKey(rows);
+        }
+        if (replaceImages) {
+            deleteImagesWithKey(key);
+        }
+        uploadImages(key, newImages);
+        return index < 0 ? appendRow(key, product) : updateRow(index, key, product);
+    }
+
+    private void uploadImages(String key, List<MultipartFile> files) {
         int index = 0;
         for (MultipartFile file : files) {
-            String fileName = product.getId() + "." + index++ + "-" + file.getOriginalFilename();
+            String fileName = key + "." + index++ + "-" + file.getOriginalFilename();
             try {
                 File metadata = new File()
                         .setName(fileName)
@@ -102,61 +131,46 @@ class GoogleServiceImpl implements GoogleService {
         }
     }
 
-    @Override
-    public void insertProductIntoGoogleSheets(Product product) {
-        try {
-            var result = sheets.spreadsheets().values()
-                    .append(properties.spreadsheetId(), "A1", new ValueRange().setValues(List.of(row(product))))
-                    .setValueInputOption("USER_ENTERED")
-                    .setInsertDataOption("INSERT_ROWS")
-                    .execute();
-            log.info("Appended product {} to Google Sheets ({} cells)", product.getId(),
-                    result.getUpdates().getUpdatedCells());
-        } catch (IOException e) {
-            log.error("Cannot append product {} to Google Sheets", product.getId(), e);
-        }
-    }
-
-    @Override
-    public void deleteImagesOnDriveOf(Long productId) {
+    private void deleteImagesWithKey(String key) {
         try {
             for (File file : getAllImagesOfProducts()) {
-                if (file.getName().startsWith(productId + ".")) {
+                if (file.getName().startsWith(key + ".")) {
                     drive.files().delete(file.getId()).setSupportsAllDrives(true).execute();
                     log.info("Deleted {} from Google Drive", file.getName());
                 }
             }
         } catch (IOException | GoogleSyncException e) {
-            log.error("Cannot delete images of product {} on Google Drive", productId, e);
+            log.error("Cannot delete the photos of sheet row {} on Google Drive", key, e);
         }
     }
 
-    @Override
-    public String updateProductRecordInGoogleSheets(Product product) {
+    private String appendRow(String key, Product product) {
         try {
-            List<List<Object>> rows = loadTableOfProducts();
-            int index = -1;
-            for (int i = 0; i < rows.size(); i++) {
-                List<Object> row = rows.get(i);
-                if (!row.isEmpty() && row.get(0).toString().equals(product.getId().toString())) {
-                    index = i;
-                    break;
-                }
-            }
-            if (index < 0) {
-                insertProductIntoGoogleSheets(product);
-                return "Product " + product.getId() + " was not in the sheet; appended";
-            }
-            String sheet = properties.rangeOfColumns().contains("!")
-                    ? properties.rangeOfColumns().substring(0, properties.rangeOfColumns().indexOf('!') + 1) : "";
-            int rowNumber = firstRowOfRange() + index;
+            var result = sheets.spreadsheets().values()
+                    .append(properties.spreadsheetId(), properties.rangeOfColumns(),
+                            new ValueRange().setValues(List.of(row(key, product))))
+                    .setValueInputOption("USER_ENTERED")
+                    .setInsertDataOption("INSERT_ROWS")
+                    .execute();
+            return "Appended row " + key + " (" + result.getUpdates().getUpdatedCells() + " cells)";
+        } catch (IOException e) {
+            log.error("Cannot append product {} to Google Sheets", product.getId(), e);
+            return "Google Sheets append failed: " + e.getMessage();
+        }
+    }
+
+    private String updateRow(int index, String key, Product product) {
+        String sheet = properties.rangeOfColumns().contains("!")
+                ? properties.rangeOfColumns().substring(0, properties.rangeOfColumns().indexOf('!') + 1) : "";
+        int rowNumber = firstRowOfRange() + index;
+        try {
             var response = sheets.spreadsheets().values()
                     .update(properties.spreadsheetId(), sheet + "A" + rowNumber + ":F" + rowNumber,
-                            new ValueRange().setValues(List.of(row(product))))
+                            new ValueRange().setValues(List.of(row(key, product))))
                     .setValueInputOption("USER_ENTERED")
                     .execute();
-            return "Updated " + response.getUpdatedCells() + " cells";
-        } catch (IOException | GoogleSyncException e) {
+            return "Updated row " + key + " (" + response.getUpdatedCells() + " cells)";
+        } catch (IOException e) {
             log.error("Cannot update product {} in Google Sheets", product.getId(), e);
             return "Google Sheets update failed: " + e.getMessage();
         }
@@ -169,8 +183,8 @@ class GoogleServiceImpl implements GoogleService {
         return digits.isEmpty() ? 1 : Integer.parseInt(digits);
     }
 
-    private static List<Object> row(Product product) {
-        return List.of(product.getId(), product.getName(), product.getDescription(),
+    private static List<Object> row(String key, Product product) {
+        return List.of(key, product.getName(), product.getDescription(),
                 product.getPriceUA(), product.getPriceEU(), product.getType().name());
     }
 }

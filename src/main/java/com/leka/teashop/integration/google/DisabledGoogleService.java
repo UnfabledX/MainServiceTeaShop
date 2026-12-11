@@ -32,19 +32,8 @@ class DisabledGoogleService implements GoogleService {
     }
 
     @Override
-    public void insertImagesOfProductIntoGoogleDrive(Product product, List<MultipartFile> files) {
-    }
-
-    @Override
-    public void insertProductIntoGoogleSheets(Product product) {
-    }
-
-    @Override
-    public void deleteImagesOnDriveOf(Long productId) {
-    }
-
-    @Override
-    public String updateProductRecordInGoogleSheets(Product product) {
+    public String syncProduct(Product product, String previousName, List<MultipartFile> newImages,
+                              boolean replaceImages) {
         return "Google integration is disabled";
     }
 }

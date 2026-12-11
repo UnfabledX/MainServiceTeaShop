@@ -21,11 +21,12 @@ public interface GoogleService {
 
     void downloadImageByFileId(String fileId, OutputStream outputStream);
 
-    void insertImagesOfProductIntoGoogleDrive(Product product, List<MultipartFile> files);
-
-    void insertProductIntoGoogleSheets(Product product);
-
-    void deleteImagesOnDriveOf(Long productId);
-
-    String updateProductRecordInGoogleSheets(Product product);
+    /**
+     * Writes an added or edited product into its sheet row, and new photos into the Drive folder.
+     *
+     * @param previousName  the name before the edit, to find the row after a rename; null for a new product
+     * @param replaceImages whether the product's current photos on the Drive are deleted first
+     * @return what happened, for the log
+     */
+    String syncProduct(Product product, String previousName, List<MultipartFile> newImages, boolean replaceImages);
 }
