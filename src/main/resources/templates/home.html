@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main}, 'home')}">
+<head>
+    <title th:text="#{home.title}">NotkaTea</title>
+</head>
+<body>
+<main id="content">
+    <div class="container" th:if="${param.orderPlaced != null}">
+        <p class="alert flash" role="status" th:text="#{home.orderPlaced}">Thank you!</p>
+    </div>
+
+    <section class="container hero">
+        <div class="hero-text">
+            <p class="eyebrow" th:text="#{home.eyebrow}">Handmade · small batches</p>
+            <h1 th:text="#{home.heading}">Teas, herbs and jams made by hand</h1>
+            <p class="lead" th:text="#{home.lead}">Fermented leaves, herbs, jams and mushrooms.</p>
+            <div class="row">
+                <a class="btn btn-lg" th:href="@{/catalog}">
+                    <span th:text="#{home.toCatalog}">Go to the catalog</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                <a class="btn btn-lg btn-outline" th:href="@{/blog}" th:text="#{home.readBlog}">Read the blog</a>
+            </div>
+        </div>
+        <div class="collage">
+            <img class="tall" th:src="@{/images/main/jam_group.jpg}" th:alt="#{home.photoJam}" width="480" height="600">
+            <img class="small" th:src="@{/images/main/tea_group.jpg}" th:alt="#{home.photoTea}" width="480" height="600">
+            <img class="small" th:src="@{/images/main/mushroom_group.jpg}" th:alt="#{home.photoMushrooms}" width="480" height="601">
+        </div>
+    </section>
+
+    <section class="perks" th:aria-label="#{home.perks}">
+        <div class="container">
+            <div class="perk" th:each="i : ${#numbers.sequence(1, 3)}">
+                <span class="dot">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 19c8 0 14-6 14-14C11 5 5 11 5 19Zm0 0 7-7"/></svg>
+                </span>
+                <div>
+                    <strong th:text="#{|home.perk${i}.title|}">Made by hand</strong>
+                    <span th:text="#{|home.perk${i}.text|}">We do everything ourselves</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container section">
+        <div class="section-head">
+            <h2 th:text="#{home.categories}">Categories</h2>
+            <a th:href="@{/catalog}" th:text="#{home.allCatalog}">Whole catalog →</a>
+        </div>
+        <div class="categories">
+            <a class="category" th:each="type : ${categories}"
+               th:if="${counts.get(type) != null}" th:href="@{/catalog(type=${type})}">
+                <div class="photo">
+                    <img th:if="${categoryImages.get(type) != null}" th:src="@{/image/{id}(id=${categoryImages.get(type)})}"
+                         alt="" width="400" height="300" loading="lazy">
+                </div>
+                <div class="label">
+                    <strong th:text="#{|category.${type}|}">Teas</strong>
+                    <span th:text="#{category.count(${counts.get(type)})}">18 products</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section class="container section featured" th:unless="${#lists.isEmpty(featured)}">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow" th:text="#{home.featuredEyebrow}">Teas from fermented leaves</p>
+                <h2 th:text="#{home.featured}">Worth a try</h2>
+            </div>
+            <a th:href="@{/catalog(type=TEA)}" th:text="#{home.allTeas}">All teas →</a>
+        </div>
+        <div class="product-grid">
+            <th:block th:each="p : ${featured}"><article th:replace="~{fragments/product :: card(${p})}"></article></th:block>
+        </div>
+    </section>
+
+    <section class="band">
+        <div class="container">
+            <img th:src="@{/images/home/cup-of-tea.jpg}" th:alt="#{home.bandPhoto}" width="1200" height="800" loading="lazy">
+            <div class="text">
+                <p class="eyebrow" th:text="#{home.bandEyebrow}">From leaf to cup</p>
+                <h2 th:text="#{home.bandHeading}">We ferment and dry the leaves ourselves</h2>
+                <p th:text="#{home.bandText}">Every tea has its own blend.</p>
+                <a class="btn btn-gold btn-lg" th:href="@{/blog}" th:text="#{home.bandLink}">Read in the blog</a>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

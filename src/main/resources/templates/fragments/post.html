@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* A post in the blog list. The whole card is clickable through the title link. */-->
+<article th:fragment="card(p)" class="post-card">
+    <div class="cover">
+        <img th:if="${p.hasCover()}" th:src="@{/image/{id}(id=${p.coverImageId()})}" alt=""
+             width="640" height="400" loading="lazy">
+        <img th:unless="${p.hasCover()}" th:src="@{/images/home/cup-of-tea.jpg}" alt=""
+             width="640" height="400" loading="lazy">
+    </div>
+    <div class="body">
+        <p class="meta">
+            <span th:text="${p.date()}">10 December 2026</span> ·
+            <span th:text="#{posts.minutes(${p.readingMinutes()})}">4 min read</span>
+        </p>
+        <h2><a th:href="@{/blog/post/{id}(id=${p.id()})}" th:text="${p.title()}">How to brew</a></h2>
+        <p class="subtitle" th:if="${!#strings.isEmpty(p.subtitle())}" th:text="${p.subtitle()}">Subtitle</p>
+    </div>
+</article>
+
+<!--/* Band at the end of blog pages that leads to the contact form. */-->
+<section th:fragment="questions" class="questions">
+    <div class="container">
+        <div>
+            <h2 th:text="#{posts.questions.heading}">Have a question?</h2>
+            <p class="muted" th:text="#{posts.questions.text}">Write to us and we will answer by email.</p>
+        </div>
+        <a class="btn btn-outline btn-lg" th:href="@{/blog/contact}" th:text="#{posts.questions.button}">Write to us</a>
+    </div>
+</section>
+
+</body>
+</html>

@@ -1,38 +1,22 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<!--/* Spring Boot's error page: ${status} is the HTTP status. */-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main}, 'none')}">
 <head>
-  <meta charset="UTF-8">
-  <title>Error</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css"
-        rel="stylesheet" integrity="sha384-4bw+/aepP/YC94hEpVNVgiZdgIC5+VKNBQNGCHeKRQN+PtmoHDEXuppvnDJzQIu9"
-        crossorigin="anonymous">
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"
-          integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm"
-          crossorigin="anonymous"></script>
+    <title th:text="#{error.title}">Something went wrong — NotkaTea</title>
 </head>
 <body>
-<div class="d-flex align-items-center justify-content-center vh-100">
-  <!-- "status" and "error" come from Spring Boot's error controller -->
-  <div class="text-center" th:if="${status == 403}">
-    <h1 class="display-1 fw-bold">403</h1>
-    <p class="fs-3"> <span class="text-danger">[[#{oops}]]&nbsp;</span>[[#{page.forbidden}]]</p>
-    <a href="#" th:href="@{/}" class="btn btn-primary" th:text="#{go.home}">Go To The Home Page</a>
-  </div>
-
-  <div class="text-center" th:if="${status == 404}">
-    <h1 class="display-1 fw-bold">404</h1>
-    <p class="fs-3"> <span class="text-danger">[[#{oops}]]&nbsp;</span>[[#{page.not.found}]]</p>
-    <p class="lead" th:text="#{page.not.exists}">The page you’re looking for doesn't exist.</p>
-    <a href="#" th:href="@{/}" class="btn btn-primary" th:text="#{go.home}">Go To The Home Page</a>
-  </div>
-
-  <div class="text-center" th:if="${status != 403 and status != 404}">
-    <h1 class="display-1 fw-bold" th:text="${status}">500</h1>
-    <p class="fs-3"> <span class="text-danger">[[#{oops}]]&nbsp;</span><span th:text="${error}">Error</span></p>
-    <a href="#" th:href="@{/}" class="btn btn-primary" th:text="#{go.home}">Go To The Home Page</a>
-  </div>
-
-</div>
-</body>
+<main id="content" class="container container-narrow page"
+      th:with="kind=${status == 403 or status == 404} ? ${status} : 'other'">
+    <div class="empty">
+        <p class="eyebrow" th:text="${status}">404</p>
+        <h1 th:text="#{|error.${kind}.heading|}">Page not found</h1>
+        <p class="lead" th:text="#{|error.${kind}.text|}">The page may have moved.</p>
+        <p class="actions">
+            <a class="btn" th:href="@{/}" th:text="#{error.home}">Back to the home page</a>
+            <a class="btn btn-outline" th:href="@{/catalog}" th:text="#{nav.catalog}">Catalog</a>
+        </p>
+    </div>
+</main>
 </body>
 </html>

@@ -3,7 +3,9 @@ package com.leka.teashop;
 import com.leka.teashop.account.Role;
 import com.leka.teashop.account.User;
 import com.leka.teashop.catalog.Product;
+import jakarta.servlet.RequestDispatcher;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MvcResult;
@@ -37,16 +39,23 @@ class PageRenderingTest extends IntegrationTest {
         Product product = productRepository.findByName(productName).orElseThrow();
 
         MockHttpSession session = new MockHttpSession();
-        mvc.perform(post("/addToOrder").session(session).with(user(customer)).with(csrf())
+        mvc.perform(post("/cart/add").session(session).with(user(customer)).with(csrf())
                 .param("id", product.getId().toString()).param("quantity", "2"));
         for (String lang : new String[]{"en", "ukr"}) {
             render(get("/cart").param("lang", lang).session(session).with(user(customer)));
-            render(get("/deliveryOptions").param("lang", lang).session(session).with(user(customer)));
+            // the cart page again after a checkout with missing fields
+            render(post("/checkout").param("lang", lang).session(session).with(user(customer)).with(csrf())
+                    .param("operatorName", "Нова пошта"));
+            // htmx answers
+            render(post("/cart/" + product.getId() + "/increase").header("HX-Request", "true")
+                    .param("lang", lang).session(session).with(user(customer)).with(csrf()));
+            render(post("/cart/" + product.getId() + "/decrease").header("HX-Request", "true")
+                    .param("lang", lang).session(session).with(user(customer)).with(csrf()));
         }
-        mvc.perform(post("/applyDeliveryOptions").session(session).with(user(customer)).with(csrf())
+        mvc.perform(post("/checkout").session(session).with(user(customer)).with(csrf())
                 .param("firstName", "Ivan").param("lastName", "Franko")
                 .param("country", "Ukraine").param("city", "Lviv").param("operatorName", "Nova Poshta"));
-        mvc.perform(post("/addToOrder").session(session).with(user(customer)).with(csrf())
+        mvc.perform(post("/cart/add").session(session).with(user(customer)).with(csrf())
                 .param("id", product.getId().toString()));
 
         MvcResult created = mvc.perform(multipart("/blog/addPost")
@@ -62,12 +71,22 @@ class PageRenderingTest extends IntegrationTest {
 
         for (String lang : new String[]{"en", "ukr"}) {
             // public
-            for (String page : new String[]{"/", "/showAllProductsForSale", "/payment-and-delivery", "/login",
+            for (String page : new String[]{"/", "/catalog", "/catalog?type=TEA&sort=price-desc", "/catalog?q=Sencha",
+                    "/catalog?q=nothing-like-this", "/catalog?type=nonsense", "/products/" + product.getId(),
+                    "/cart", "/payment-and-delivery", "/login",
                     "/register", "/resetPassword", "/renew", "/blog", "/blog/about", "/blog/contact",
-                    "/blog/post/" + postId, "/blog/loadMorePosts"}) {
+                    "/blog/post/" + postId, "/blog?page=2"}) {
                 render(get(page).param("lang", lang));
             }
-            render(get("/showAllProductsForSale").param("lang", lang).session(session).with(user(customer)));
+            render(get("/catalog").param("lang", lang).session(session).with(user(customer)));
+            render(get("/catalog").param("more", "true").header("HX-Request", "true").param("lang", lang));
+            render(get("/blog?more=true").header("HX-Request", "true").param("lang", lang));
+            render(post("/cart/add").header("HX-Request", "true").param("id", product.getId().toString())
+                    .param("lang", lang).with(csrf()));
+            MvcResult notFound = mvc.perform(get("/error").param("lang", lang).accept(MediaType.TEXT_HTML)
+                    .requestAttr(RequestDispatcher.ERROR_STATUS_CODE, 404)).andReturn();
+            assertThat(notFound.getResolvedException()).isNull();
+            assertThat(notFound.getResponse().getContentAsString()).contains("class=\"empty\"");
             // customer
             for (String page : new String[]{"/settings", "/userOrders"}) {
                 render(get(page).param("lang", lang).with(user(customer)));

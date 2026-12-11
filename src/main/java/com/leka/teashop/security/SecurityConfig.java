@@ -5,7 +5,6 @@ import org.springframework.boot.security.autoconfigure.actuate.web.servlet.Endpo
 import org.springframework.boot.security.autoconfigure.web.servlet.PathRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -25,7 +24,8 @@ public class SecurityConfig {
 
     static final String[] PUBLIC_PATHS = {
             "/", "/error",
-            "/showAllProductsForSale", "/applyFilters", "/search", "/payment-and-delivery",
+            "/catalog", "/products/*", "/showAllProductsForSale", "/search", "/payment-and-delivery",
+            "/cart", "/cart/**",
             "/login", "/register", "/verifyEmail", "/renew",
             "/resetPassword", "/confirmReset", "/applyNewPassword",
             "/image/*", "/css/**", "/js/**", "/images/**", "/assets/**", "/webjars/**",
@@ -62,8 +62,9 @@ public class SecurityConfig {
                         .failureHandler(loginFailureHandler)
                         .permitAll())
                 .logout(logout -> logout
-                        // The templates log out with a plain link; switch to POST with the frontend rework.
-                        .logoutRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/logout"))
+                        // The new pages sign out with a POST form; the old ones still use a link.
+                        // Back to POST only once the last old page is gone.
+                        .logoutRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher("/logout"))
                         .logoutSuccessUrl("/login")
                         .permitAll())
                 .exceptionHandling(exceptions -> exceptions.accessDeniedHandler(accessDeniedHandler));

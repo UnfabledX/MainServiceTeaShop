@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main}, ${type != null ? type.name() : 'catalog'})}">
+<head>
+    <title th:text="${type != null} ? #{|category.${type}|} + ' — NotkaTea' : #{catalog.title}">Catalog — NotkaTea</title>
+</head>
+<body>
+<!--/* Chips, search and sort fetch the page again with htmx and swap #catalog only;
+       without JavaScript they are plain links and a plain form. */-->
+<main id="content" class="container page catalog-main">
+    <div id="catalog">
+        <div class="catalog-head">
+            <div>
+                <h1 th:text="${type != null} ? #{|category.${type}|} : #{catalog.heading}">Catalog</h1>
+                <p class="count" id="shown" th:text="#{catalog.shown(${shown}, ${total})}">Showing 12 of 73</p>
+            </div>
+            <form class="tools" role="search" method="get" th:action="@{/catalog}"
+                  th:hx-get="@{/catalog}" hx-target="#catalog" hx-select="#catalog" hx-select-oob="#main-nav" hx-swap="outerHTML"
+                  hx-push-url="true">
+                <input type="hidden" name="type" th:if="${type != null}" th:value="${type}">
+                <label class="search">
+                    <span class="visually-hidden" th:text="#{catalog.search}">Search</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input type="search" name="q" th:value="${q}" th:placeholder="#{catalog.searchPlaceholder}"
+                           enterkeyhint="search">
+                </label>
+                <label class="sort">
+                    <span class="visually-hidden" th:text="#{catalog.sort}">Sort</span>
+                    <select name="sort" data-autosubmit>
+                        <option value="default" th:selected="${sort == 'default'}" th:text="#{catalog.sort.name}">By name</option>
+                        <option value="price-asc" th:selected="${sort == 'price-asc'}" th:text="#{catalog.sort.priceAsc}">Price: low to high</option>
+                        <option value="price-desc" th:selected="${sort == 'price-desc'}" th:text="#{catalog.sort.priceDesc}">Price: high to low</option>
+                    </select>
+                </label>
+                <noscript><button class="btn" type="submit" th:text="#{catalog.apply}">Show</button></noscript>
+            </form>
+        </div>
+
+        <nav class="chips" th:aria-label="#{catalog.filters}">
+            <a class="chip" th:href="${chipUrls.get('ALL')}" th:hx-get="${chipUrls.get('ALL')}"
+               hx-target="#catalog" hx-select="#catalog" hx-select-oob="#main-nav" hx-swap="outerHTML" hx-push-url="true"
+               th:aria-current="${type == null}">
+                <span th:text="#{catalog.all}">All</span><span class="n" th:text="${totalForSale}">73</span>
+            </a>
+            <a class="chip" th:each="t : ${categories}" th:if="${counts.get(t) != null}"
+               th:href="${chipUrls.get(t.name())}" th:hx-get="${chipUrls.get(t.name())}"
+               hx-target="#catalog" hx-select="#catalog" hx-select-oob="#main-nav" hx-swap="outerHTML" hx-push-url="true"
+               th:aria-current="${type == t}">
+                <span th:text="#{|category.${t}|}">Teas</span><span class="n" th:text="${counts.get(t)}">18</span>
+            </a>
+        </nav>
+
+        <p class="row search-note" th:if="${q != null}">
+            <span th:text="#{catalog.resultsFor(${q})}">Results for “apricot”</span>
+            <a th:href="${chipUrls.get(type != null ? type.name() : 'ALL')}" th:text="#{catalog.clearSearch}">Clear search</a>
+        </p>
+
+        <div class="empty" th:if="${#lists.isEmpty(products)}" th:text="#{catalog.empty}">Nothing found.</div>
+
+        <div class="product-grid" th:unless="${#lists.isEmpty(products)}">
+            <th:block th:fragment="more">
+                <th:block th:each="p : ${products}"><article th:replace="~{fragments/product :: card(${p})}"></article></th:block>
+                <div id="more" class="more" th:if="${nextPageUrl != null}">
+                    <a class="btn btn-outline btn-lg" th:href="${nextPageUrl}" th:hx-get="${nextPageUrl + '&more=true'}"
+                       hx-target="#more" hx-swap="outerHTML" th:text="#{catalog.more}">Show more</a>
+                </div>
+                <p class="count" id="shown" hx-swap-oob="true" th:if="${param.more != null}"
+                   th:text="#{catalog.shown(${shown}, ${total})}">Showing 24 of 73</p>
+            </th:block>
+        </div>
+    </div>
+</main>
+</body>
+</html>

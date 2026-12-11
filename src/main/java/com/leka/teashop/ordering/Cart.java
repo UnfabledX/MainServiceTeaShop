@@ -58,6 +58,17 @@ public class Cart implements Serializable {
         return items.size();
     }
 
+    /**
+     * Number of items in the cart, counting each product as many times as it is ordered.
+     */
+    public synchronized int totalQuantity() {
+        return items.values().stream().mapToInt(Integer::intValue).sum();
+    }
+
+    public synchronized int quantityOf(Long productId) {
+        return items.getOrDefault(productId, 0);
+    }
+
     public synchronized Map<Long, Integer> getProductIdAndCount() {
         return Collections.unmodifiableMap(new LinkedHashMap<>(items));
     }

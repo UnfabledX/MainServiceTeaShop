@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main}, ${product.type().name()})}">
+<head>
+    <title th:text="|${product.name()} — NotkaTea|">Apricot — NotkaTea</title>
+</head>
+<body>
+<main id="content" class="container page" th:with="p=${product}">
+    <nav class="crumbs" th:aria-label="#{nav.catalog}">
+        <a th:href="@{/}" th:text="#{nav.home}">Home</a><span aria-hidden="true">/</span>
+        <a th:href="@{/catalog(type=${p.type()})}" th:text="#{|category.${p.type()}|}">Teas</a><span aria-hidden="true">/</span>
+        <span aria-current="page" th:text="${p.name()}">Apricot</span>
+    </nav>
+
+    <div class="product-main">
+        <div class="gallery">
+            <img class="main-photo" th:if="${p.hasImage()}" th:src="@{/image/{id}(id=${p.firstImageId()})}"
+                 th:alt="${p.name()}" width="800" height="800">
+            <div class="main-photo" th:unless="${p.hasImage()}"></div>
+            <div class="thumbs" th:if="${p.imageIds().size() > 1}">
+                <button type="button" th:each="imageId, it : ${p.imageIds()}"
+                        th:attr="data-photo=@{/image/{id}(id=${imageId})}" th:aria-pressed="${it.first}"
+                        th:aria-label="#{product.photo(${it.count})}">
+                    <img th:src="@{/image/{id}(id=${imageId})}" alt="" width="72" height="72" loading="lazy">
+                </button>
+            </div>
+        </div>
+
+        <div class="product-info">
+            <p class="eyebrow" th:text="#{|category.tag.${p.type()}|}">Tea</p>
+            <h1 th:text="${p.name()}">Apricot</h1>
+            <p class="desc" th:text="${p.description()}">Handmade tea from fermented apricot leaves.</p>
+            <p>
+                <span class="price" th:text="${p.price()}">135 ₴</span>
+                <span class="muted" th:text="|· ${p.otherPrice()}|">· €6.75</span>
+            </p>
+
+            <form class="buy-row" th:if="${p.available()}" method="post" th:action="@{/cart/add}"
+                  th:hx-post="@{/cart/add}" hx-target="find .add-result" hx-swap="innerHTML">
+                <input type="hidden" name="id" th:value="${p.id()}">
+                <div class="stepper" role="group" th:aria-label="#{product.quantity}">
+                    <button type="button" data-step="-1" th:aria-label="#{product.less}">−</button>
+                    <input type="number" name="quantity" value="1" min="1" max="99" inputmode="numeric"
+                           th:aria-label="#{product.quantity}">
+                    <button type="button" data-step="1" th:aria-label="#{product.more}">+</button>
+                </div>
+                <button class="btn btn-herb btn-lg" type="submit" th:text="#{product.add}">Add to cart</button>
+                <span class="add-result" aria-live="polite"></span>
+            </form>
+            <p class="alert alert-info" th:unless="${p.available()}" th:text="#{product.soldOut}">Sold out</p>
+
+            <p class="note">
+                <span th:text="#{product.delivery}">We ship within Ukraine and abroad.</span>
+                <a th:href="@{/payment-and-delivery}" th:text="#{product.deliveryLink}">Payment &amp; delivery</a>.
+            </p>
+        </div>
+    </div>
+
+    <section class="section featured" th:unless="${#lists.isEmpty(related)}">
+        <div class="section-head">
+            <h2 th:text="#{product.related}">You may also like</h2>
+        </div>
+        <div class="product-grid">
+            <th:block th:each="r : ${related}"><article th:replace="~{fragments/product :: card(${r})}"></article></th:block>
+        </div>
+    </section>
+</main>
+</body>
+</html>
