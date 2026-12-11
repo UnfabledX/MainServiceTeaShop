@@ -64,7 +64,7 @@ final class ImageResizer {
         int w = image.getWidth();
         int h = image.getHeight();
         do {
-            w = Math.max(width, w / 2 >= width ? w / 2 : width);
+            w = Math.max(width, Math.max(w / 2, width));
             h = w == width ? height : Math.max(height, h / 2);
             BufferedImage next = new BufferedImage(w, h, type);
             Graphics2D g = next.createGraphics();
