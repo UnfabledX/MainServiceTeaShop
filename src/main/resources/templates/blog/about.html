@@ -16,7 +16,9 @@
     </header>
 
     <div class="container" th:if="${p.hasCover()}">
-        <img class="post-cover" th:src="@{/image/{id}(id=${p.coverImageId()})}" alt="" width="1180" height="506">
+        <img class="post-cover" th:src="@{/image/{id}(id=${p.coverImageId()},w=960)}"
+             th:srcset="@{/image/{id}(id=${p.coverImageId()},w=960)} + ' 960w, ' + @{/image/{id}(id=${p.coverImageId()},w=1600)} + ' 1600w'"
+             sizes="(max-width: 1240px) 100vw, 1180px" alt="" width="1180" height="506">
     </div>
 
     <div class="container container-narrow post-body">

@@ -45,7 +45,7 @@
             <div class="field">
                 <label for="backgroundImage" th:text="#{editor.cover}">Cover photo</label>
                 <img class="editor-cover" th:if="${mode != 'new' and post.backgroundImageId != null}"
-                     th:src="@{/image/{id}(id=${post.backgroundImageId})}" alt="" width="320" height="137">
+                     th:src="@{/image/{id}(id=${post.backgroundImageId},w=960)}" alt="" width="320" height="137">
                 <input type="file" id="backgroundImage" name="backgroundImage" accept="image/*">
                 <span class="hint" th:text="${mode == 'new'} ? #{editor.coverHint} : #{editor.coverReplace}">A wide photo.</span>
             </div>

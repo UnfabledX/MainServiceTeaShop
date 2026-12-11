@@ -64,7 +64,7 @@
         <section class="card-panel form">
             <h2 th:text="#{admin.product.photos}">Photos</h2>
             <div class="photo-row" th:if="${!#lists.isEmpty(images)}">
-                <img th:each="img : ${images}" th:src="@{/image/{id}(id=${img.imageId})}" alt=""
+                <img th:each="img : ${images}" th:src="@{/image/{id}(id=${img.imageId},w=480)}" alt=""
                      width="120" height="120" loading="lazy">
             </div>
             <p class="muted" th:if="${editing and #lists.isEmpty(images)}" th:text="#{admin.product.noPhotos}">No photos yet.</p>

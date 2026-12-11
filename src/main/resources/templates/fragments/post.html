@@ -5,7 +5,9 @@
 <!--/* A post in the blog list. The whole card is clickable through the title link. */-->
 <article th:fragment="card(p)" class="post-card">
     <div class="cover">
-        <img th:if="${p.hasCover()}" th:src="@{/image/{id}(id=${p.coverImageId()})}" alt=""
+        <img th:if="${p.hasCover()}" th:src="@{/image/{id}(id=${p.coverImageId()},w=480)}"
+             th:srcset="@{/image/{id}(id=${p.coverImageId()},w=480)} + ' 480w, ' + @{/image/{id}(id=${p.coverImageId()},w=960)} + ' 960w'"
+             sizes="(max-width: 700px) 100vw, 420px" alt=""
              width="640" height="400" loading="lazy">
         <img th:unless="${p.hasCover()}" th:src="@{/images/home/cup-of-tea.jpg}" alt=""
              width="640" height="400" loading="lazy">

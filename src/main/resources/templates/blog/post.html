@@ -22,7 +22,9 @@
     </header>
 
     <div class="container" th:if="${p.hasCover()}">
-        <img class="post-cover" th:src="@{/image/{id}(id=${p.coverImageId()})}" alt="" width="1180" height="506">
+        <img class="post-cover" th:src="@{/image/{id}(id=${p.coverImageId()},w=960)}"
+             th:srcset="@{/image/{id}(id=${p.coverImageId()},w=960)} + ' 960w, ' + @{/image/{id}(id=${p.coverImageId()},w=1600)} + ' 1600w'"
+             sizes="(max-width: 1240px) 100vw, 1180px" alt="" width="1180" height="506">
     </div>
 
     <div class="container post-body">
@@ -31,7 +33,7 @@
         <aside class="post-aside" th:unless="${#lists.isEmpty(mentioned)}">
             <p class="eyebrow" th:text="#{posts.mentioned}">Mentioned in this post</p>
             <a class="mini" th:each="m : ${mentioned}" th:href="@{/products/{id}(id=${m.id()})}">
-                <img th:if="${m.hasImage()}" th:src="@{/image/{id}(id=${m.firstImageId()})}" alt=""
+                <img th:if="${m.hasImage()}" th:src="@{/image/{id}(id=${m.firstImageId()},w=160)}" alt=""
                      width="72" height="72" loading="lazy">
                 <span>
                     <strong th:text="${m.name()}">Evening lullaby</strong>
@@ -44,7 +46,7 @@
         <aside class="post-aside" th:if="${#lists.isEmpty(mentioned) and !#lists.isEmpty(otherPosts)}">
             <p class="eyebrow" th:text="#{posts.others}">More from the blog</p>
             <a class="mini" th:each="o : ${otherPosts}" th:href="@{/blog/post/{id}(id=${o.id()})}">
-                <img th:if="${o.hasCover()}" th:src="@{/image/{id}(id=${o.coverImageId()})}" alt=""
+                <img th:if="${o.hasCover()}" th:src="@{/image/{id}(id=${o.coverImageId()},w=160)}" alt=""
                      width="72" height="72" loading="lazy">
                 <span>
                     <strong th:text="${o.title()}">Another post</strong>

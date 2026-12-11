@@ -5,7 +5,9 @@
 <!--/* A product card for the catalog and the home page. p is a ProductView. */-->
 <article class="product" th:fragment="card(p)" th:classappend="${!p.available()} ? 'sold-out'">
     <a class="photo" th:href="@{/products/{id}(id=${p.id()})}" tabindex="-1" aria-hidden="true">
-        <img th:if="${p.hasImage()}" th:src="@{/image/{id}(id=${p.firstImageId()})}" alt=""
+        <img th:if="${p.hasImage()}" th:src="@{/image/{id}(id=${p.firstImageId()},w=480)}"
+             th:srcset="@{/image/{id}(id=${p.firstImageId()},w=480)} + ' 480w, ' + @{/image/{id}(id=${p.firstImageId()},w=960)} + ' 960w'"
+             sizes="(max-width: 600px) 50vw, 360px" alt=""
              width="400" height="400" loading="lazy" decoding="async">
         <span class="tag" th:text="#{|category.tag.${p.type()}|}">Tea</span>
     </a>

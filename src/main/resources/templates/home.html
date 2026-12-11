@@ -53,7 +53,9 @@
             <a class="category" th:each="type : ${categories}"
                th:if="${counts.get(type) != null}" th:href="@{/catalog(type=${type})}">
                 <div class="photo">
-                    <img th:if="${categoryImages.get(type) != null}" th:src="@{/image/{id}(id=${categoryImages.get(type)})}"
+                    <img th:if="${categoryImages.get(type) != null}" th:src="@{/image/{id}(id=${categoryImages.get(type)},w=480)}"
+                         th:srcset="@{/image/{id}(id=${categoryImages.get(type)},w=480)} + ' 480w, ' + @{/image/{id}(id=${categoryImages.get(type)},w=960)} + ' 960w'"
+                         sizes="(max-width: 600px) 100vw, 320px"
                          alt="" width="400" height="300" loading="lazy">
                 </div>
                 <div class="label">

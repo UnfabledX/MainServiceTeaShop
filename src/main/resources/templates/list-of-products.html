@@ -54,7 +54,7 @@
             <tbody>
             <tr th:each="p : ${products}" th:classappend="${p.present()} ? '' : 'is-hidden'">
                 <td class="thumb">
-                    <img th:if="${p.imageId() != null}" th:src="@{/image/{id}(id=${p.imageId()})}" alt=""
+                    <img th:if="${p.imageId() != null}" th:src="@{/image/{id}(id=${p.imageId()},w=160)}" alt=""
                          width="56" height="56" loading="lazy">
                     <span th:unless="${p.imageId() != null}" class="no-photo" aria-hidden="true"></span>
                 </td>

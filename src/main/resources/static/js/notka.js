@@ -44,7 +44,9 @@
     var thumb = target.closest('[data-photo]');
     if (thumb) {
       var gallery = thumb.closest('.gallery');
-      gallery.querySelector('.main-photo').src = thumb.getAttribute('data-photo');
+      var photo = gallery.querySelector('.main-photo');
+      photo.srcset = thumb.getAttribute('data-srcset') || '';
+      photo.src = thumb.getAttribute('data-photo');
       gallery.querySelectorAll('[data-photo]').forEach(function (button) {
         button.setAttribute('aria-pressed', String(button === thumb));
       });
