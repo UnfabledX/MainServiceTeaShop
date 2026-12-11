@@ -7,7 +7,6 @@ import java.util.List;
  * language, prices already formatted.
  *
  * @param price          the price in the visitor's currency, such as "135 ₴" or "€6.75"
- * @param otherPrice     the price in the other currency
  * @param imageIds       ids of the product photos, in order; empty when there are none
  */
 public record ProductView(Long id,
@@ -15,7 +14,6 @@ public record ProductView(Long id,
                           String description,
                           ProductType type,
                           String price,
-                          String otherPrice,
                           List<Long> imageIds,
                           boolean available) {
 

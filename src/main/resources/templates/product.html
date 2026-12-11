@@ -33,10 +33,7 @@
             <p class="eyebrow" th:text="#{|category.tag.${p.type()}|}">Tea</p>
             <h1 th:text="${p.name()}">Apricot</h1>
             <p class="desc" th:text="${p.description()}">Handmade tea from fermented apricot leaves.</p>
-            <p>
-                <span class="price" th:text="${p.price()}">135 ₴</span>
-                <span class="muted" th:text="|· ${p.otherPrice()}|">· €6.75</span>
-            </p>
+            <p><span class="price" th:text="${p.price()}">135 ₴</span></p>
 
             <form class="buy-row" th:if="${p.available()}" method="post" th:action="@{/cart/add}"
                   th:hx-post="@{/cart/add}" hx-target="find .add-result" hx-swap="innerHTML">

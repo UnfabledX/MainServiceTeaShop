@@ -72,6 +72,17 @@ class CatalogTest extends IntegrationTest {
     }
 
     @Test
+    void eachLanguageShowsPricesInItsOwnCurrencyOnly() throws Exception {
+        Product product = createProduct("140"); // €14
+        String ukrainian = mvc.perform(get("/products/" + product.getId() + "?lang=uk"))
+                .andReturn().getResponse().getContentAsString();
+        String english = mvc.perform(get("/products/" + product.getId() + "?lang=en"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(ukrainian).contains("140 ₴").doesNotContain("€");
+        assertThat(english).contains("€14").doesNotContain("₴");
+    }
+
+    @Test
     void unknownProductIsNotFoundAndOldLinksRedirect() throws Exception {
         mvc.perform(get("/products/987654321")).andExpect(status().isNotFound());
         mvc.perform(get("/showAllProductsForSale")).andExpect(redirectedUrl("/catalog"));

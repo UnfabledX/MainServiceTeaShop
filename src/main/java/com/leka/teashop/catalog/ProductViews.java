@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * Turns products into {@link ProductView}s for the language of the current request.
- * English pages show euro prices first, all others hryvnia prices.
+ * Prices are in one currency per language: euro on English pages, hryvnia on all others.
  */
 @Component
 @RequiredArgsConstructor
@@ -20,17 +20,13 @@ public class ProductViews {
     private final ProductLanguageSwitcher languageSwitcher;
 
     public ProductView of(ProductDto product) {
-        boolean english = "en".equalsIgnoreCase(LocaleContextHolder.getLocale().getLanguage());
-        String hryvnia = hryvnia(product.getPriceUA());
-        String euro = euro(product.getPriceEU());
         List<Long> imageIds = product.getImages().stream().map(ProductImage::getImageId).toList();
         return new ProductView(
                 product.getId(),
                 languageSwitcher.defineLanguageOf(product.getName()).strip(),
                 languageSwitcher.defineLanguageOf(product.getDescription()).strip(),
                 product.getType(),
-                english ? euro : hryvnia,
-                english ? hryvnia : euro,
+                money(product.getPriceUA(), product.getPriceEU()),
                 imageIds,
                 product.getStatus() == ProductStatus.PRESENT);
     }

@@ -12,7 +12,7 @@
     </span>
     <span class="order-meta">
         <span class="muted" th:text="#{orders.items(${o.count()})}">3 items</span>
-        <strong th:text="${o.total()}">405 ₴ · €20.25</strong>
+        <strong th:text="${o.total()}">405 ₴</strong>
         <span th:replace="~{fragments/order :: status(${o.status()})}"></span>
     </span>
 </summary>
@@ -39,13 +39,13 @@
                 <span th:unless="${line.name() != null}" class="muted" th:text="#{orders.deletedProduct}">No longer sold</span>
             </td>
             <td class="num" th:text="${line.quantity()}">2</td>
-            <td class="num" th:text="${line.sum()}">270 ₴ · €13.50</td>
+            <td class="num" th:text="${line.sum()}">270 ₴</td>
         </tr>
         </tbody>
         <tfoot>
         <tr>
             <th scope="row" colspan="2" class="num" th:text="#{orders.total}">Total</th>
-            <td class="num"><strong th:text="${o.total()}">405 ₴ · €20.25</strong></td>
+            <td class="num"><strong th:text="${o.total()}">405 ₴</strong></td>
         </tr>
         </tfoot>
     </table>
