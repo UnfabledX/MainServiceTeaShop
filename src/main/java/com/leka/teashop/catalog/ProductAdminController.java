@@ -1,12 +1,12 @@
 package com.leka.teashop.catalog;
 
 import com.leka.teashop.common.PageContext;
+import com.leka.teashop.common.Pager;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -16,104 +16,145 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.util.UriComponents;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
+import java.util.Map;
 
 /**
- * Product management for administrators.
+ * Product management for administrators: the list with search, one form for adding and editing,
+ * hiding a product from the shop and putting it back on sale.
  */
 @Controller
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
 public class ProductAdminController {
 
-    @Value("${web.pageable.default-page-size}")
-    private int defaultPageSize;
+    static final int PAGE_SIZE = 20;
+    static final String LIST = "/allProducts";
+    /** Notices the list shows once; dropped from the address the admin returns to. */
+    private static final List<String> NOTICES = List.of("added", "updated", "hidden", "restored", "waiting", "lang");
+    /** List orders offered on the page: {sort field, direction}. */
+    private static final Map<String, String[]> ORDERS = Map.of(
+            "name", new String[]{"name", "asc"},
+            "cheap", new String[]{"priceUA", "asc"},
+            "expensive", new String[]{"priceUA", "desc"},
+            "hidden", new String[]{"status", "asc"},
+            "newest", new String[]{"id", "desc"});
+
     private final ProductService productService;
     private final ProductMapper productMapper;
 
-    @GetMapping("/product")
-    public String addProductForm(@ModelAttribute("request") ProductDto dto,
-                                 @RequestParam(name = "page", required = false, defaultValue = "1") Integer page,
-                                 Model model) {
-        model.addAttribute("page", page);
-        return "add-product";
+    @GetMapping(LIST)
+    public String getAllProducts(@RequestParam(name = "page", defaultValue = "1") Integer pageNo,
+                                 @RequestParam(name = "q", required = false) String search,
+                                 @RequestParam(name = "order", defaultValue = "name") String order,
+                                 Model model, HttpServletRequest request) {
+        String[] sort = ORDERS.getOrDefault(order, ORDERS.get("name"));
+        Page<ProductDto> page = productService.getAllProductsForAdmin(
+                new PageContext(Math.max(pageNo, 1), PAGE_SIZE, sort[0], sort[1]), search);
+        model.addAttribute("products", page.getContent().stream().map(ProductRow::of).toList());
+        model.addAttribute("total", page.getTotalElements());
+        model.addAttribute("q", search == null ? "" : search.strip());
+        model.addAttribute("order", ORDERS.containsKey(order) ? order : "name");
+        model.addAttribute("pager", Pager.of(pageNo, page.getTotalPages(), request));
+        model.addAttribute("back", here(request));
+        return "list-of-products";
     }
 
-    @GetMapping("/allProducts")
-    public String getAllProducts(@RequestParam(name = "page", defaultValue = "1") Integer pageNo,
-                                 @RequestParam(name = "size", required = false) Integer pageSize,
-                                 @RequestParam(name = "sort", defaultValue = "name") String sortField,
-                                 @RequestParam(name = "dir", defaultValue = "asc") String sortDirection,
-                                 Model model) {
-        PageContext pageContext = new PageContext(pageNo, pageSize == null ? defaultPageSize : pageSize,
-                sortField, sortDirection);
-        Page<ProductDto> dtoList = productService.getAllProductsForAdmin(pageContext);
-        addPageAttributes(model, dtoList, pageContext);
-        return "list-of-products";
+    @GetMapping("/product")
+    public String addProductForm(@RequestParam(name = "back", required = false) String back, Model model) {
+        return showForm(new ProductForm(), List.of(), back, model);
+    }
+
+    @PostMapping("/addProduct")
+    public String addProduct(@Valid @ModelAttribute("form") ProductForm form, BindingResult result,
+                             @RequestParam(name = "files", required = false) List<MultipartFile> files,
+                             @RequestParam(name = "back", required = false) String back, Model model) {
+        if (result.hasErrors()) {
+            return showForm(form, List.of(), back, model);
+        }
+        form.setId(null);
+        productService.addProduct(form.toDto(), files);
+        return "redirect:" + withNotice(backToList(back), "added");
     }
 
     @GetMapping("/editProduct/{id}")
     public String showUpdateForm(@PathVariable("id") Long productId,
-                                 @RequestParam(name = "page", required = false) Integer page,
-                                 Model model) {
-        model.addAttribute("product", productMapper.toDto(productService.findById(productId)));
-        model.addAttribute("page", page);
-        return "update-product";
-    }
-
-    @PostMapping("/addProduct")
-    public String addProduct(@RequestParam(name = "files", required = false) List<MultipartFile> files,
-                             @Valid @ModelAttribute("request") ProductDto request, BindingResult result,
-                             @RequestParam(name = "page", required = false, defaultValue = "1") Integer page,
-                             Model model) {
-        if (result.hasErrors()) {
-            return addProductForm(request, page, model);
-        }
-        productService.addProduct(request, files);
-        return "redirect:/allProducts?page=" + page + "&addSuccess";
-    }
-
-    @PostMapping("/delete/{id}")
-    public String deleteProduct(@PathVariable(name = "id") Long id) {
-        productService.deleteById(id);
-        return "redirect:/allProducts";
-    }
-
-    @PostMapping("/activate/{id}")
-    public String activateProduct(@PathVariable(name = "id") Long id) {
-        productService.activateById(id);
-        return "redirect:/allProducts";
+                                 @RequestParam(name = "back", required = false) String back, Model model) {
+        ProductDto product = productMapper.toDto(productService.findById(productId));
+        return showForm(ProductForm.of(product), product.getImages(), back, model);
     }
 
     @PostMapping("/updateProduct/{id}")
-    public String updateProduct(@Valid @ModelAttribute("request") ProductDto request,
-                                BindingResult result, Model model,
-                                @PathVariable(name = "id") Long id,
+    public String updateProduct(@PathVariable(name = "id") Long id,
+                                @Valid @ModelAttribute("form") ProductForm form, BindingResult result,
                                 @RequestParam(name = "files", required = false) List<MultipartFile> files,
-                                @RequestParam(name = "page", required = false, defaultValue = "1") Integer page,
-                                @RequestParam(name = "deleteImage", required = false) String deleteImage) {
+                                @RequestParam(name = "deleteImage", required = false) String deleteImage,
+                                @RequestParam(name = "back", required = false) String back, Model model) {
         if (result.hasErrors()) {
-            return showUpdateForm(id, page, model);
+            form.setId(id);
+            return showForm(form, productMapper.toDto(productService.findById(id)).getImages(), back, model);
         }
-        boolean hasNewFiles = files != null && files.stream().anyMatch(file -> !file.isEmpty());
-        boolean deleteImages = "on".equals(deleteImage);
-        if (hasNewFiles && deleteImages) {
-            return "redirect:/editProduct/" + id + "?page=" + page + "&oneOptionMustBeChosen";
-        }
-        productService.updateProduct(id, request, files, deleteImages);
-        return "redirect:/allProducts?page=" + page + "&updateSuccess";
+        form.setId(id);
+        // new photos replace the current ones; the box removes them without new ones
+        productService.updateProduct(id, form.toDto(), files, "on".equals(deleteImage));
+        return "redirect:" + withNotice(backToList(back), "updated");
     }
 
-    private static void addPageAttributes(Model model, Page<ProductDto> dtoList, PageContext pageContext) {
-        String sortField = pageContext.getSortField() == null ? "name" : pageContext.getSortField();
-        String sortDir = pageContext.getSortDirection() == null ? "asc" : pageContext.getSortDirection();
-        model.addAttribute("products", dtoList.getContent());
-        model.addAttribute("currentPage", pageContext.getPageNo());
-        model.addAttribute("totalPages", dtoList.getTotalPages());
-        model.addAttribute("totalItems", dtoList.getTotalElements());
-        model.addAttribute("sortField", sortField);
-        model.addAttribute("sortDir", sortDir);
-        model.addAttribute("reverseSortDir", Sort.Direction.ASC.name().equalsIgnoreCase(sortDir) ? "desc" : "asc");
+    @PostMapping("/delete/{id}")
+    public String deleteProduct(@PathVariable(name = "id") Long id,
+                                @RequestParam(name = "back", required = false) String back) {
+        productService.deleteById(id);
+        return "redirect:" + withNotice(backToList(back), "hidden");
+    }
+
+    @PostMapping("/activate/{id}")
+    public String activateProduct(@PathVariable(name = "id") Long id,
+                                  @RequestParam(name = "back", required = false) String back) {
+        productService.activateById(id);
+        return "redirect:" + withNotice(backToList(back), "restored");
+    }
+
+    private static String showForm(ProductForm form, List<ProductImage> images, String back, Model model) {
+        model.addAttribute("form", form);
+        model.addAttribute("images", images == null ? List.of() : images);
+        model.addAttribute("types", ProductType.values());
+        model.addAttribute("back", backToList(back));
+        return "product-form";
+    }
+
+    /** The list address as the admin sees it now, without one-time notices. */
+    private static String here(HttpServletRequest request) {
+        return clean(UriComponentsBuilder.fromPath(request.getRequestURI()).query(request.getQueryString()));
+    }
+
+    /**
+     * Where to return after a change: the list page the admin came from. Anything that is not the
+     * product list on this site gives the first page, so the parameter cannot send anyone elsewhere.
+     */
+    static String backToList(String back) {
+        if (back == null || back.isBlank()) {
+            return LIST;
+        }
+        try {
+            UriComponents uri = UriComponentsBuilder.fromUriString(back).build();
+            if (uri.getScheme() != null || uri.getHost() != null || !LIST.equals(uri.getPath())) {
+                return LIST;
+            }
+            return clean(UriComponentsBuilder.fromPath(LIST).query(uri.getQuery()));
+        } catch (IllegalArgumentException e) {
+            return LIST;
+        }
+    }
+
+    private static String clean(UriComponentsBuilder uri) {
+        NOTICES.forEach(uri::replaceQueryParam);
+        return uri.build().toUriString();
+    }
+
+    private static String withNotice(String url, String notice) {
+        return url + (url.contains("?") ? "&" : "?") + notice;
     }
 }

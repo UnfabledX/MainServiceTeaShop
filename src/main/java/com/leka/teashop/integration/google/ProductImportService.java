@@ -32,6 +32,11 @@ public class ProductImportService {
     private final MediaService mediaService;
     private final ProductRepository productRepository;
 
+    /** Whether the Google integration is configured, so an import can run at all. */
+    public boolean isAvailable() {
+        return googleService.isEnabled();
+    }
+
     @Async
     @Transactional
     public void importFromGoogle() {

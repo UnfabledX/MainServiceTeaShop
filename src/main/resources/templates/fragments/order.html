@@ -7,6 +7,8 @@
     <span class="order-title">
         <strong th:text="#{orders.number(${'№ ' + o.id()})}">Order № 12</strong>
         <span class="muted" th:text="${o.date()}">10.12.2026, 14:05</span>
+        <!--/* admin lists set orderCustomer */-->
+        <span class="order-customer" th:if="${orderCustomer != null}" th:text="${orderCustomer.userName}">olena</span>
     </span>
     <span class="order-meta">
         <span class="muted" th:text="#{orders.items(${o.count()})}">3 items</span>

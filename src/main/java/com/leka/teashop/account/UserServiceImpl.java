@@ -130,6 +130,20 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public boolean userNameTakenByAnother(Long userId, String userName) {
+        return userName != null && userRepository.findByUserName(userName.strip())
+                .filter(other -> !other.getId().equals(userId)).isPresent();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean emailTakenByAnother(Long userId, String email) {
+        return email != null && userRepository.findUserByEmail(email.strip())
+                .filter(other -> !other.getId().equals(userId)).isPresent();
+    }
+
+    @Override
     public void requestPasswordReset(String email) {
         userRepository.findUserByEmail(email)
                 .filter(user -> user.getAccountStatus() == ACTIVE)

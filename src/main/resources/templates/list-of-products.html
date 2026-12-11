@@ -1,152 +1,95 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      lang="en">
+      th:replace="~{layout :: page(~{::title}, ~{::main}, 'admin')}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>List Of Products</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css"
-          rel="stylesheet" integrity="sha384-4bw+/aepP/YC94hEpVNVgiZdgIC5+VKNBQNGCHeKRQN+PtmoHDEXuppvnDJzQIu9"
-          crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm"
-            crossorigin="anonymous"></script>
-    <style>
-        table, th, td {
-            border: solid 1px black;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 5px;
-        }
-
-        #login_body {
-            background-repeat: no-repeat;
-            background-attachment: fixed;
-            background-size: cover;
-        }
-    </style>
+    <title th:text="#{admin.products.pageTitle}">Products — NotkaTea</title>
 </head>
-<body id="login_body" th:style="'background-image:url(' + @{/images/background-welcome.jpg} + ');'"
-      data-bs-theme="dark">
-<div th:replace="~{utils/header :: header-list-of-products}"></div>
-<br/>
-<div th:if="${param.addSuccess}" class="alert alert-info alert-dismissible"
-     th:text="#{product.added.successfully}"> The product is successfully created!
-</div>
-<div th:if="${param.updateSuccess}" class="alert alert-info alert-dismissible"
-     th:text="#{product.updated.successfully}"> The product is successfully updated!
-</div>
-<div th:if="${param.waiting}" class="alert alert-info alert-dismissible"
-     th:text="#{wait.for.products}"> It can take several minutes for loading products...
-</div>
+<body>
+<main id="content" class="container page">
+    <div class="page-head">
+        <h1 class="page-title" th:text="#{admin.products.title}">Products</h1>
+        <a class="btn" th:href="@{/product(back=${back})}" th:text="#{admin.products.add}">Add product</a>
+    </div>
+    <nav th:replace="~{fragments/admin :: tabs('products')}"></nav>
 
-<table class="table table-dark table-striped">
-    <thead>
-    <tr>
-        <th><a th:text="#{label.name}"
-               th:href="@{'/allProducts?page=' + ${currentPage} + '&sort=name&dir=' + ${reverseSortDir}}">name</a>
-        </th>
-        <th><a th:text="#{label.description}"
-               th:href="@{'/allProducts?page=' + ${currentPage} + '&sort=description&dir=' + ${reverseSortDir}}">description</a>
-        </th>
-        <th><a th:text="#{label.priceUA}"
-               th:href="@{'/allProducts?page=' + ${currentPage} + '&sort=priceUA&dir=' + ${reverseSortDir}}">price
-            UAH</a>
-        </th>
-        <th><a th:text="#{label.priceEU}"
-               th:href="@{'/allProducts?page=' + ${currentPage} + '&sort=priceEU&dir=' + ${reverseSortDir}}">price
-            EURO</a>
-        </th>
-        <th><a th:text="#{label.status}"
-               th:href="@{'/allProducts?page=' + ${currentPage} + '&sort=status&dir=' + ${reverseSortDir}}">status</a>
-        </th>
-        <th th:text="#{label.image}">Product Images</th>
-        <th th:text="#{product.operations}">Product operations</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="product: ${products}">
-        <td th:text="${@productLanguageSwitcher.defineLanguageOf(product.name)}"/>
-        <td th:text="${@productLanguageSwitcher.defineLanguageOf(product.description)}"/>
-        <td th:text="${product.priceUA}"/>
-        <td th:text="${product.priceEU}"/>
-        <td th:text="${product.status}"/>
-        <td>
-            <div th:each="image: ${product.images}">
-                <span>
-                    <img th:src="@{'/image/' + ${image.imageId}}" height="80" width="auto" class="rounded me-2" alt="...">
-                </span>
-            </div>
-        </td>
-        <td><form method="post" th:action="@{'/delete/' + ${product.id}}" class="d-inline"
-                  onsubmit="return confirm('Are you sure you want to delete this item?')">
-                <button type="submit" class="btn btn-link p-0" th:text="#{product.delete}">Delete</button>
-            </form><br/><br/>
-            <form method="post" th:action="@{'/activate/' + ${product.id}}" class="d-inline">
-                <button type="submit" class="btn btn-link p-0" th:text="#{product.activate}">Activate</button>
-            </form><br/><br/>
-            <a th:href="@{'/editProduct/' + ${product.id} + '?page=' + ${currentPage}}"
-               th:text="#{update.product}" role="button">Update</a>
-        </td>
-    </tr>
-    </tbody>
-</table>
-<div>
-    <a class="btn btn-secondary" role="button" href="#" th:href="@{'/product?page=' + ${currentPage}}"
-       th:text="#{add.product}"></a>&nbsp;&nbsp;&nbsp;
-    <a class="btn btn-secondary" role="button" href="#" th:href="@{/adminPanel}" th:text="#{return.admin.panel}">Return
-        to admin panel</a>&nbsp;&nbsp;&nbsp;
-    <a class="btn btn-secondary" role="button" href="#" th:href="@{/}" th:text="#{main.page}"></a>
-</div>
-<!-- pagination-list-of-product-->
-<div th:if="${totalPages > 1}">
-    <nav aria-label="Page navigation">
-        <ul class="pagination justify-content-center">
-            <li class="page-item">
-                <a class="page-link" th:text="#{pagination.total.rows} + ' ' + ${totalItems}"></a>
-            </li>
-            <li class="page-item">
-                <a class="page-link" th:if="${currentPage > 1}" th:text="#{pagination.first}"
-                   th:href="@{'/allProducts?page=1&sort=' + ${sortField} + '&dir=' + ${sortDir}}">First</a>
-                <span class="page-link" th:unless="${currentPage > 1}" th:text="#{pagination.first}"
-                      style="color: black">First</span>
-            </li>
-            <li class="page-item">
-                <a class="page-link" th:if="${currentPage > 1}"
-                   th:href="@{'/allProducts?page=' + ${currentPage - 1} + '&sort=' + ${sortField} + '&dir=' + ${sortDir}}"
-                   th:text="#{pagination.previous}">Previous</a>
-                <span class="page-link" th:unless="${currentPage > 1}" th:text="#{pagination.previous}"
-                      style="color: black">Previous</span>
-            </li>
-            <li class="page-item" th:each="i : ${#numbers.sequence(1, 5)}"
-                th:if="${(currentPage >= 4 - i) && (totalPages >= currentPage + i - 3)}">
-                <a class="page-link" th:if="${i != 3}"
-                   th:href="@{'/allProducts?page=' + ${currentPage + i - 3} + '&sort=' + ${sortField} + '&dir=' + ${sortDir}}">
-                    [[${currentPage + i - 3}]]</a>
-                <span class="page-link" th:unless="${i != 3}" style="color: black">[[${currentPage + i - 3}]]</span>
-            </li>
-            <li class="page-item">
-                <a class="page-link" th:if="${currentPage < totalPages}"
-                   th:href="@{'/allProducts?page=' + ${currentPage + 1} + '&sort=' + ${sortField} + '&dir=' + ${sortDir}}"
-                   th:text="#{pagination.next}">Next</a>
-                <span class="page-link" th:unless="${currentPage < totalPages}" th:text="#{pagination.next}"
-                      style="color: black">Next</span>
-            </li>
-            <li class="page-item">
-                <a class="page-link" th:if="${currentPage < totalPages}" th:text="#{pagination.last}"
-                   th:href="@{'/allProducts?page=' + ${totalPages} + '&sort=' + ${sortField} + '&dir=' + ${sortDir}}">Last</a>
-                <span class="page-link" th:unless="${currentPage < totalPages}" th:text="#{pagination.last}"
-                      style="color: black">Last</span>
-            </li>
-        </ul>
-    </nav>
-</div>
-<!-- pagination-list-of-product-->
+    <div class="alerts" role="status">
+        <p class="alert alert-info" th:if="${param.added != null}" th:text="#{admin.products.added}">Added.</p>
+        <p class="alert alert-info" th:if="${param.updated != null}" th:text="#{admin.products.updated}">Saved.</p>
+        <p class="alert alert-info" th:if="${param.hidden != null}" th:text="#{admin.products.hiddenNotice}">Hidden.</p>
+        <p class="alert alert-info" th:if="${param.restored != null}" th:text="#{admin.products.restoredNotice}">Back on sale.</p>
+        <p class="alert alert-info" th:if="${param.waiting != null}" th:text="#{admin.import.started}">Import started.</p>
+    </div>
 
-<!-- Modal for header when logout-->
-<div th:replace="~{utils/modals :: modal-logout}"></div>
-<!-- Modal for header when logout-->
+    <form class="toolbar" method="get" th:action="@{/allProducts}" role="search">
+        <label class="field grow"><span th:text="#{admin.products.search}">Name contains</span>
+            <input type="search" name="q" th:value="${q}" autocomplete="off">
+        </label>
+        <label class="field"><span th:text="#{admin.order}">Order</span>
+            <select name="order">
+                <option th:each="o : ${ {'name', 'newest', 'cheap', 'expensive', 'hidden'} }" th:value="${o}"
+                        th:selected="${o == order}" th:text="#{|admin.products.order.${o}|}">Name</option>
+            </select>
+        </label>
+        <button class="btn btn-outline" type="submit" th:text="#{admin.show}">Show</button>
+    </form>
+
+    <p class="muted list-count" th:text="#{admin.products.count(${total})}">42 products</p>
+
+    <div class="empty" th:if="${#lists.isEmpty(products)}">
+        <p th:text="${#strings.isEmpty(q)} ? #{admin.products.none} : #{admin.products.notFound}">No products.</p>
+    </div>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(products)}">
+        <table class="table admin-table product-table">
+            <thead>
+            <tr>
+                <th scope="col"><span class="visually-hidden" th:text="#{admin.products.photo}">Photo</span></th>
+                <th scope="col" th:text="#{admin.products.name}">Name</th>
+                <th scope="col" class="hide-sm" th:text="#{admin.products.type}">Type</th>
+                <th scope="col" class="num" th:text="#{admin.products.price}">Price</th>
+                <th scope="col" th:text="#{admin.products.status}">Status</th>
+                <th scope="col"><span class="visually-hidden" th:text="#{admin.actions}">Actions</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${products}" th:classappend="${p.present()} ? '' : 'is-hidden'">
+                <td class="thumb">
+                    <img th:if="${p.imageId() != null}" th:src="@{/image/{id}(id=${p.imageId()})}" alt=""
+                         width="56" height="56" loading="lazy">
+                    <span th:unless="${p.imageId() != null}" class="no-photo" aria-hidden="true"></span>
+                </td>
+                <td>
+                    <a th:href="@{/editProduct/{id}(id=${p.id()},back=${back})}" th:text="${p.name()}">Apricot tea</a>
+                    <span class="muted small block" th:if="${!#strings.isEmpty(p.otherName())}"
+                          th:text="${p.otherName()}" lang="en">Apricot tea</span>
+                    <span class="muted small block" th:unless="${!#strings.isEmpty(p.otherName())}"
+                          th:text="#{admin.products.noEnglish}">No English name</span>
+                </td>
+                <td class="hide-sm" th:text="${p.type() != null} ? #{|category.tag.${p.type().name()}|} : '—'">Tea</td>
+                <td class="num"><span th:text="${p.priceUA()}">135 ₴</span><br>
+                    <span class="muted" th:text="${p.priceEU()}">€6.50</span></td>
+                <td>
+                    <span class="status" th:classappend="${p.present()} ? 'status-ok' : 'status-off'"
+                          th:text="${p.present()} ? #{admin.products.onSale} : #{admin.products.hidden}">On sale</span>
+                </td>
+                <td class="cell-actions">
+                    <a class="btn btn-sm btn-ghost" th:href="@{/editProduct/{id}(id=${p.id()},back=${back})}"
+                       th:text="#{admin.edit}">Edit</a>
+                    <form method="post" th:if="${p.present()}" th:action="@{/delete/{id}(id=${p.id()})}">
+                        <input type="hidden" name="back" th:value="${back}">
+                        <button class="btn btn-sm btn-ghost" type="submit" th:text="#{admin.products.hide}">Hide</button>
+                    </form>
+                    <form method="post" th:unless="${p.present()}" th:action="@{/activate/{id}(id=${p.id()})}">
+                        <input type="hidden" name="back" th:value="${back}">
+                        <button class="btn btn-sm btn-ghost" type="submit" th:text="#{admin.products.restore}">Put on sale</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav th:replace="~{fragments/pager :: pager(${pager})}"></nav>
+</main>
 </body>
 </html>

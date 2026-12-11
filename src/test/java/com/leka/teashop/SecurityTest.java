@@ -26,8 +26,7 @@ class SecurityTest extends IntegrationTest {
     void userCannotPromoteThemselvesToAdmin() throws Exception {
         User attacker = createUser(Role.USER);
 
-        mvc.perform(post("/editUser").with(user(attacker)).with(csrf())
-                        .param("id", attacker.getId().toString())
+        mvc.perform(post("/editUser/" + attacker.getId()).with(user(attacker)).with(csrf())
                         .param("userName", attacker.getUsername())
                         .param("email", attacker.getEmail())
                         .param("role", "ADMIN")

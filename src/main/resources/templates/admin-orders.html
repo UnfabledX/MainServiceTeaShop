@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main}, 'admin')}">
+<head>
+    <title th:text="${inProgressOnly} ? #{admin.orders.newTitle} : #{admin.orders.allTitle}">Orders — NotkaTea</title>
+</head>
+<body>
+<main id="content" class="container container-narrow page">
+    <h1 class="page-title" th:text="${inProgressOnly} ? #{header.newOrders} : #{admin.orders.all}">New orders</h1>
+    <nav th:replace="~{fragments/admin :: tabs(${inProgressOnly} ? 'new' : 'orders')}"></nav>
+
+    <p class="alert alert-info flash-top" role="status" th:if="${changed != null}"
+       th:text="#{admin.orders.changed(${'№ ' + changed})}">Order № 12 updated.</p>
+
+    <p class="muted list-count" th:text="${inProgressOnly} ? #{admin.orders.newHint(${total})} : #{admin.orders.count(${total})}">
+        3 orders, oldest first</p>
+
+    <div class="empty" th:if="${#lists.isEmpty(orders)}">
+        <p th:text="${inProgressOnly} ? #{admin.orders.noneNew} : #{admin.orders.none}">No orders.</p>
+    </div>
+
+    <div class="orders" th:unless="${#lists.isEmpty(orders)}">
+        <details class="order" th:each="o : ${orders}" th:id="|order-${o.id()}|"
+                 th:with="orderCustomer=${customers[o.userId()]}, a=${customers[o.userId()]?.addressOfDelivery}"
+                 th:open="${changed == o.id()}">
+            <summary th:replace="~{fragments/order :: summary(${o})}"></summary>
+            <div class="order-body">
+                <div class="order-people">
+                    <section th:if="${orderCustomer != null}" th:object="${orderCustomer}">
+                        <h3 th:text="#{admin.orders.customer}">Customer</h3>
+                        <p>
+                            <strong th:text="${#strings.isEmpty(orderCustomer.firstName) and #strings.isEmpty(orderCustomer.lastName)} ? *{userName}
+                                             : ${#strings.trim((orderCustomer.firstName ?: '') + ' ' + (orderCustomer.lastName ?: ''))}">Olena Petrenko</strong><br>
+                            <a th:href="${'mailto:' + orderCustomer.email}" th:text="*{email}">olena@example.com</a><br>
+                            <a th:if="${!#strings.isEmpty(orderCustomer.phone)}"
+                               th:href="${'tel:' + #strings.replace(orderCustomer.phone, ' ', '')}" th:text="*{phone}">+380 50 123 4567</a>
+                        </p>
+                        <a class="small" th:href="@{/editUser/{id}(id=*{id})}" th:text="#{admin.orders.toCustomer}">Customer card</a>
+                    </section>
+                    <section>
+                        <h3 th:text="#{admin.orders.delivery}">Delivery</h3>
+                        <p th:if="${a != null}">
+                            <strong th:text="${a.operatorName}">Nova Poshta</strong>
+                            <span th:if="${a.numberOfDepartment != null}" th:text="#{admin.orders.department(${a.numberOfDepartment})}">branch 12</span><br>
+                            <span th:text="${#strings.listJoin({a.city, a.region, a.country}.?[#this != null and #this != ''], ', ')}">Lviv, Lviv oblast, Ukraine</span>
+                            <span th:if="${a.zipCode != null}" th:text="${a.zipCode}">79000</span>
+                            <span class="block muted" th:if="${!#strings.isEmpty(a.deliveryDetails)}" th:text="${a.deliveryDetails}">Call first</span>
+                        </p>
+                        <p class="muted" th:if="${a == null}" th:text="#{admin.orders.noAddress}">No delivery address.</p>
+                    </section>
+                </div>
+
+                <div th:replace="~{fragments/order :: lines(${o})}"></div>
+
+                <div class="row order-actions">
+                    <form method="post" th:each="s : ${ {'FULFILLED', 'DECLINED', 'IN_PROGRESS'} }"
+                          th:if="${o.status().name() != s}" th:action="@{/changeOrderStatus/{id}(id=${o.id()})}">
+                        <input type="hidden" name="status" th:value="${s}">
+                        <input type="hidden" name="back" th:value="${back}">
+                        <button type="submit" class="btn btn-sm"
+                                th:classappend="${s == 'FULFILLED'} ? 'btn-herb' : 'btn-outline'"
+                                th:text="#{|admin.orders.to.${s}|}">Mark as sent</button>
+                    </form>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <nav th:replace="~{fragments/pager :: pager(${pager})}"></nav>
+</main>
+</body>
+</html>

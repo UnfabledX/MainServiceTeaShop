@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main}, 'admin')}">
+<head>
+    <title th:text="${form.id == null} ? #{admin.product.addTitle} : #{admin.product.editTitle}">Product — NotkaTea</title>
+</head>
+<body>
+<main id="content" class="container page" th:with="editing=${form.id != null}">
+    <p class="back-link"><a th:href="@{${back}}" th:text="#{admin.products.back}">← All products</a></p>
+    <h1 class="page-title" th:text="${editing} ? #{admin.product.edit} : #{admin.products.add}">Add product</h1>
+
+    <form class="form product-form" method="post" enctype="multipart/form-data" th:object="${form}" novalidate
+          th:action="${editing} ? @{/updateProduct/{id}(id=*{id})} : @{/addProduct}">
+        <input type="hidden" name="back" th:value="${back}">
+        <p class="alert alert-error" role="alert" th:if="${#fields.hasAnyErrors()}"
+           th:text="#{account.settings.fixErrors}">Check the highlighted fields.</p>
+
+        <div class="editor-langs">
+            <fieldset class="card-panel form" th:each="lang : ${ {'UA', 'EN'} }">
+                <legend th:text="${lang == 'UA'} ? #{editor.ukrainian} : #{editor.english}">Ukrainian</legend>
+                <p class="muted small" th:if="${lang == 'EN'}" th:text="#{admin.product.englishHint}">
+                    Optional: without it English pages show the Ukrainian text.</p>
+                <label class="field"><span th:text="#{admin.product.name}">Name with size</span>
+                    <input th:field="*{name__${lang}__}" th:required="${lang == 'UA'}"
+                           th:attr="aria-invalid=${#fields.hasErrors('name' + lang)}">
+                    <span class="field-error" th:errors="*{name__${lang}__}"></span>
+                </label>
+                <label class="field"><span th:text="#{admin.product.description}">Description</span>
+                    <textarea th:field="*{description__${lang}__}" rows="8" th:required="${lang == 'UA'}"
+                              th:attr="aria-invalid=${#fields.hasErrors('description' + lang)}"></textarea>
+                    <span class="field-error" th:errors="*{description__${lang}__}"></span>
+                </label>
+            </fieldset>
+        </div>
+
+        <section class="card-panel form">
+            <h2 th:text="#{admin.product.priceAndType}">Price and category</h2>
+            <div class="form-grid">
+                <label class="field"><span th:text="#{admin.product.priceUA}">Price, ₴</span>
+                    <input th:field="*{priceUA}" inputmode="decimal" placeholder="135" required
+                           th:attr="aria-invalid=${#fields.hasErrors('priceUA')}">
+                    <span class="field-error" th:errors="*{priceUA}"></span>
+                </label>
+                <label class="field"><span th:text="#{admin.product.priceEU}">Price, €</span>
+                    <input th:field="*{priceEU}" inputmode="decimal" placeholder="6.50" required
+                           th:attr="aria-invalid=${#fields.hasErrors('priceEU')}">
+                    <span class="field-error" th:errors="*{priceEU}"></span>
+                </label>
+                <label class="field"><span th:text="#{admin.products.type}">Category</span>
+                    <select th:field="*{type}">
+                        <option th:each="t : ${types}"
+                                th:value="${t}" th:text="#{|category.tag.${t.name()}|}">Tea</option>
+                    </select>
+                </label>
+                <label class="field"><span th:text="#{admin.products.status}">Status</span>
+                    <select th:field="*{status}">
+                        <option th:value="'PRESENT'" th:text="#{admin.products.onSale}">On sale</option>
+                        <option th:value="'DELETED'" th:text="#{admin.products.hidden}">Hidden</option>
+                    </select>
+                </label>
+            </div>
+        </section>
+
+        <section class="card-panel form">
+            <h2 th:text="#{admin.product.photos}">Photos</h2>
+            <div class="photo-row" th:if="${!#lists.isEmpty(images)}">
+                <img th:each="img : ${images}" th:src="@{/image/{id}(id=${img.imageId})}" alt=""
+                     width="120" height="120" loading="lazy">
+            </div>
+            <p class="muted" th:if="${editing and #lists.isEmpty(images)}" th:text="#{admin.product.noPhotos}">No photos yet.</p>
+            <label class="field"><span th:text="${editing} ? #{admin.product.replacePhotos} : #{admin.product.addPhotos}">Photos</span>
+                <input type="file" name="files" accept="image/*" multiple>
+                <span class="hint" th:text="${editing} ? #{admin.product.replaceHint} : #{admin.product.photosHint}">
+                    The first photo is shown in the catalog.</span>
+            </label>
+            <label class="check" th:if="${editing and !#lists.isEmpty(images)}">
+                <input type="checkbox" name="deleteImage">
+                <span th:text="#{admin.product.removePhotos}">Remove the current photos</span>
+            </label>
+        </section>
+
+        <div class="row">
+            <button class="btn btn-lg" type="submit" th:text="${editing} ? #{admin.save} : #{admin.products.add}">Save</button>
+            <a class="btn btn-ghost" th:href="@{${back}}" th:text="#{admin.cancel}">Cancel</a>
+            <a class="btn btn-ghost" th:if="${editing}" th:href="@{/products/{id}(id=*{id})}" target="_blank"
+               th:text="#{admin.product.view}">View in the shop</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

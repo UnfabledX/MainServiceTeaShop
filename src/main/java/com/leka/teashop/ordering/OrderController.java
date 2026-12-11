@@ -17,7 +17,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -166,22 +165,5 @@ public class OrderController {
         model.addAttribute("orders", orderViews.orderViews(page.getContent()));
         model.addAttribute("pager", Pager.of(pageNo, page.getTotalPages(), request));
         return "user-orders";
-    }
-
-    /**
-     * Model attributes shared by the user and admin order lists.
-     */
-    public static void addOrderListAttributes(Model model, OrderViews views, Page<OrderDto> page, int pageNo,
-                                              String sortField, String sortDirection) {
-        List<OrderDto> orders = page.getContent();
-        model.addAttribute("productsListForEachOrder", views.productsPerOrder(orders));
-        model.addAttribute("listOfProductIdAndCount", views.productIdAndCountPerOrder(orders));
-        model.addAttribute("currentPage", pageNo);
-        model.addAttribute("totalPages", page.getTotalPages());
-        model.addAttribute("totalItems", page.getTotalElements());
-        model.addAttribute("sortField", sortField);
-        model.addAttribute("sortDir", sortDirection);
-        model.addAttribute("reverseSortDir",
-                Sort.Direction.ASC.name().equalsIgnoreCase(sortDirection) ? "desc" : "asc");
     }
 }

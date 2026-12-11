@@ -46,7 +46,7 @@ class ProductImageTest extends IntegrationTest {
                 .andExpect(header().string("Cache-Control", containsString("immutable")));
 
         mvc.perform(multipart("/updateProduct/" + a.getId()).with(user(admin)).with(csrf())
-                        .param("name", first).param("description", "d#&#d")
+                        .param("nameUA", first).param("descriptionUA", "d")
                         .param("priceUA", "10").param("priceEU", "1").param("type", "TEA")
                         .param("deleteImage", "on"))
                 .andExpect(status().is3xxRedirection());
@@ -59,8 +59,8 @@ class ProductImageTest extends IntegrationTest {
         mvc.perform(multipart("/addProduct")
                         .file(new MockMultipartFile("files", "1.png", "image/png", PNG))
                         .with(user(admin)).with(csrf())
-                        .param("name", name).param("description", "Tea#&#Tea")
+                        .param("nameUA", name).param("descriptionUA", "Tea")
                         .param("priceUA", "10").param("priceEU", "1").param("type", "TEA"))
-                .andExpect(redirectedUrl("/allProducts?page=1&addSuccess"));
+                .andExpect(redirectedUrl("/allProducts?added"));
     }
 }

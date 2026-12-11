@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* The admin sections, on top of every admin page. active: new, orders, products, users or none. */-->
+<nav th:fragment="tabs(active)" class="chips admin-tabs" th:aria-label="#{admin.sections}">
+    <a class="chip" th:href="@{/adminPanel}" th:aria-current="${active == 'panel'}" th:text="#{header.adminPanel}">Admin panel</a>
+    <a class="chip" th:href="@{/ordersInProcess}" th:aria-current="${active == 'new'}">
+        <span th:text="#{header.newOrders}">New orders</span>
+        <span class="n" th:text="${@orderUtil.countAllOrdersInProcess()}">2</span>
+    </a>
+    <a class="chip" th:href="@{/allOrders}" th:aria-current="${active == 'orders'}" th:text="#{admin.orders.all}">All orders</a>
+    <a class="chip" th:href="@{/allProducts}" th:aria-current="${active == 'products'}" th:text="#{admin.products.title}">Products</a>
+    <a class="chip" th:href="@{/allUsers}" th:aria-current="${active == 'users'}" th:text="#{admin.users.title}">Customers</a>
+</nav>
+
+</body>
+</html>

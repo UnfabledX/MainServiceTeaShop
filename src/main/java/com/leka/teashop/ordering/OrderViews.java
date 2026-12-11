@@ -67,7 +67,7 @@ public class OrderViews {
     /**
      * For each order, its products with the prices paid at checkout.
      */
-    public List<List<ProductDto>> productsPerOrder(List<OrderDto> orders) {
+    private List<List<ProductDto>> productsPerOrder(List<OrderDto> orders) {
         Set<Long> ids = orders.stream()
                 .flatMap(order -> order.getItems().stream())
                 .map(OrderDto.Item::productId)
@@ -112,12 +112,11 @@ public class OrderViews {
                 ProductViews.money(totalUA, totalEU));
     }
 
+    /**
+     * The products of an order with the prices paid at checkout, for the order e-mails.
+     */
     public List<ProductDto> productsOf(OrderDto order) {
         return productsPerOrder(List.of(order)).get(0);
-    }
-
-    public List<Map<Long, Integer>> productIdAndCountPerOrder(List<OrderDto> orders) {
-        return orders.stream().map(OrderDto::getProductIdAndCount).toList();
     }
 
     private ProductDto withOrderPrices(Product product, OrderDto.Item item) {

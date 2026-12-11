@@ -17,6 +17,9 @@ public class GoogleSyncController {
      */
     @PostMapping("/load")
     public String loadProducts() {
+        if (!importService.isAvailable()) {
+            return "redirect:/adminPanel?importOff";
+        }
         importService.importFromGoogle();
         return "redirect:/allProducts?waiting";
     }

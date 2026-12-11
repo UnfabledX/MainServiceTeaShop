@@ -24,6 +24,7 @@ import jakarta.persistence.criteria.Root;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -97,8 +98,15 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<ProductDto> getAllProductsForAdmin(PageContext context) {
-        return productRepository.findAll(sortedPage(context)).map(productMapper::toDto);
+    public Page<ProductDto> getAllProductsForAdmin(PageContext context, String search) {
+        if (search == null || search.isBlank()) {
+            return productRepository.findAll(sortedPage(context)).map(productMapper::toDto);
+        }
+        String pattern = "%" + search.strip().toLowerCase(Locale.ROOT)
+                .replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+        Specification<Product> nameContains = (root, query, cb) ->
+                cb.like(cb.lower(root.get("name")), pattern, '!');
+        return productRepository.findAll(nameContains, sortedPage(context)).map(productMapper::toDto);
     }
 
     @Override

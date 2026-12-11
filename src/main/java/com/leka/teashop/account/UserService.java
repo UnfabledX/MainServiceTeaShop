@@ -22,6 +22,12 @@ public interface UserService {
 
     void updateUserDetails(UserDetailsDtoForAdmin userDto);
 
+    /** Whether another account than {@code userId} already uses this login. */
+    boolean userNameTakenByAnother(Long userId, String userName);
+
+    /** Whether another account than {@code userId} already uses this e-mail. */
+    boolean emailTakenByAnother(Long userId, String email);
+
     /**
      * Sends a reset link if an active account has this e-mail. Says nothing about whether it exists.
      */

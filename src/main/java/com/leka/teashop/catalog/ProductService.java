@@ -21,7 +21,10 @@ public interface ProductService {
 
     List<Product> findAllById(Iterable<Long> ids);
 
-    Page<ProductDto> getAllProductsForAdmin(PageContext pageContext);
+    /**
+     * All products, hidden ones included; with a search, those whose name contains it (any case).
+     */
+    Page<ProductDto> getAllProductsForAdmin(PageContext pageContext, String search);
 
     /**
      * Products for sale, optionally of one category and matching a search phrase

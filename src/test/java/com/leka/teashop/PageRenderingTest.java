@@ -33,7 +33,7 @@ class PageRenderingTest extends IntegrationTest {
         String productName = "Sencha " + System.nanoTime();
         mvc.perform(multipart("/addProduct").file(new MockMultipartFile("files", "s.png", "image/png", PNG))
                         .with(user(admin)).with(csrf())
-                        .param("name", productName).param("description", "Чай#&#Tea")
+                        .param("nameUA", productName).param("descriptionUA", "Чай").param("descriptionEN", "Tea")
                         .param("priceUA", "120").param("priceEU", "3").param("type", "TEA"))
                 .andExpect(status().is3xxRedirection());
         Product product = productRepository.findByName(productName).orElseThrow();
@@ -94,7 +94,7 @@ class PageRenderingTest extends IntegrationTest {
             // admin
             for (String page : new String[]{"/adminPanel", "/allUsers", "/allOrders", "/ordersInProcess",
                     "/allProducts", "/product", "/editProduct/" + product.getId(),
-                    "/editUser/" + customer.getId(), "/createAddress/" + customer.getId(),
+                    "/editUser/" + customer.getId(), "/allProducts?q=tea&order=cheap",
                     "/blog/create-post", "/blog/edit-post/" + postId, "/blog/edit-about",
                     "/blog", "/blog/post/" + postId}) {
                 render(get(page).param("lang", lang).with(user(admin)));

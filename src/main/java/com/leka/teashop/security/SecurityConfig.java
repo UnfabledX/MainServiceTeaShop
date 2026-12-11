@@ -33,8 +33,7 @@ public class SecurityConfig {
     };
 
     static final String[] ADMIN_PATHS = {
-            "/adminPanel", "/allUsers", "/editUser", "/editUser/*",
-            "/editAddress", "/editAddress/*", "/createAddress/*",
+            "/adminPanel", "/allUsers", "/editUser/*",
             "/allOrders", "/ordersInProcess", "/changeOrderStatus/*", "/changeInProgressStatus/*",
             "/changePaymentAndDeliveryContent",
             "/allProducts", "/product", "/addProduct", "/editProduct/*", "/updateProduct/*",
