@@ -107,5 +107,7 @@ class PageRenderingTest extends IntegrationTest {
         String uri = result.getRequest().getRequestURI();
         assertThat(result.getResolvedException()).as(uri).isNull();
         assertThat(result.getResponse().getStatus()).as(uri).isEqualTo(200);
+        // a message key missing from the language files renders as ??key_uk_UA?? or ??key_en??
+        assertThat(result.getResponse().getContentAsString()).as(uri).doesNotContainPattern("\\?\\?[A-Za-z][\\w.]*_(uk|en)\\w*\\?\\?");
     }
 }
