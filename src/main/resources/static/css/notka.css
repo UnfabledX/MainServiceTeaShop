@@ -998,7 +998,8 @@ p { margin: 0; }
 /* Post text. Also styles the classes of posts written for the old Clean Blog theme. */
 .prose { font-size: 18px; line-height: 1.8; color: #3A2A35; overflow-wrap: anywhere; }
 .prose > * + * { margin-top: 22px; }
-.prose > p:first-child { font-size: 21px; line-height: 1.7; color: var(--ink); }
+/* a post opens with a larger first paragraph; the About page (.prose-even) keeps one size */
+.prose:not(.prose-even) > p:first-child { font-size: 21px; line-height: 1.7; color: var(--ink); }
 .prose h2, .prose h3, .prose .section-heading { margin-top: 44px; line-height: 1.1; }
 .prose h2, .prose .section-heading { font-size: 36px; }
 .prose h3 { font-size: 28px; }
@@ -1219,7 +1220,7 @@ dialog .row { justify-content: flex-end; margin-top: 24px; }
   .post-body { padding-top: 32px; padding-bottom: 56px; gap: 40px; }
   .post-body .prose { flex-basis: 100%; }
   .prose { font-size: 17px; }
-  .prose > p:first-child { font-size: 19px; }
+  .prose:not(.prose-even) > p:first-child { font-size: 19px; }
   .prose h2, .prose .section-heading { font-size: 30px; }
   .prose blockquote { padding: 20px; font-size: 24px; }
   .post-list { grid-template-columns: 1fr; }

@@ -22,7 +22,7 @@
     </div>
 
     <div class="container container-narrow post-body">
-        <article class="prose" th:utext="${p.content()}">Text</article>
+        <article class="prose prose-even" th:utext="${p.content()}">Text</article>
     </div>
 
     <section th:replace="~{fragments/post :: questions}"></section>
