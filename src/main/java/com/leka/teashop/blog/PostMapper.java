@@ -9,7 +9,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.regex.Pattern;
 
 import static com.leka.teashop.blog.PostServiceImpl.PREFIX_BACKGROUND_IMAGE;
@@ -50,7 +49,7 @@ public class PostMapper {
         LocalDateTime createdAt = post.getCreatedAt();
         // "August 24, 2024" / "24 серпня 2024 р." in the visitor's language
         String formattedTime = createdAt == null ? ""
-                : DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(displayLocale()).format(createdAt);
+                : DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(LocaleContextHolder.getLocale()).format(createdAt);
         return PostResponse.builder()
                 .id(post.getId())
                 .title(post.getTitle())
@@ -98,11 +97,5 @@ public class PostMapper {
         post.setTitle(postDto.getTitleUA() + "#&#" + postDto.getTitleEN());
         post.setSubtitle(postDto.getSubtitleUA() + "#&#" + postDto.getSubtitleEN());
         post.setContent(postDto.getContentUA() + "#&#" + postDto.getContentEN());
-    }
-
-    /** The site's language code is "ukr", which Java does not know; dates need "uk". */
-    private static Locale displayLocale() {
-        Locale locale = LocaleContextHolder.getLocale();
-        return "ukr".equals(locale.getLanguage()) ? Locale.of("uk") : locale;
     }
 }

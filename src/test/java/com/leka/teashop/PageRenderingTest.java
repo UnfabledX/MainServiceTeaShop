@@ -41,7 +41,7 @@ class PageRenderingTest extends IntegrationTest {
         MockHttpSession session = new MockHttpSession();
         mvc.perform(post("/cart/add").session(session).with(user(customer)).with(csrf())
                 .param("id", product.getId().toString()).param("quantity", "2"));
-        for (String lang : new String[]{"en", "ukr"}) {
+        for (String lang : new String[]{"en", "uk"}) {
             render(get("/cart").param("lang", lang).session(session).with(user(customer)));
             // the cart page again after a checkout with missing fields
             render(post("/checkout").param("lang", lang).session(session).with(user(customer)).with(csrf())
@@ -69,7 +69,7 @@ class PageRenderingTest extends IntegrationTest {
         String postUrl = created.getResponse().getRedirectedUrl();
         String postId = postUrl.substring(postUrl.lastIndexOf('/') + 1);
 
-        for (String lang : new String[]{"en", "ukr"}) {
+        for (String lang : new String[]{"en", "uk"}) {
             // public
             for (String page : new String[]{"/", "/catalog", "/catalog?type=TEA&sort=price-desc", "/catalog?q=Sencha",
                     "/catalog?q=nothing-like-this", "/catalog?type=nonsense", "/products/" + product.getId(),

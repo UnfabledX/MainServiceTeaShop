@@ -6,7 +6,7 @@
 <!--/* The site header: one for every page. nav = the active menu item. */-->
 <header class="site-header" th:fragment="header(nav)"
         th:with="english=${#locale.language == 'en'},
-                 urlUa=${langUrls != null ? langUrls.ukr : '?lang=ukr'},
+                 urlUa=${langUrls != null ? langUrls.uk : '?lang=uk'},
                  urlEn=${langUrls != null ? langUrls.en : '?lang=en'}">
     <div class="container bar">
         <a class="brand" th:href="@{/}">

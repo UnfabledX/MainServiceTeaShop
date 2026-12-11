@@ -9,7 +9,6 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 /**
  * Access rules. Anything not listed requires a logged-in user. Admin controllers are
@@ -60,10 +59,8 @@ public class SecurityConfig {
                         .defaultSuccessUrl("/")
                         .failureHandler(loginFailureHandler)
                         .permitAll())
+                // POST /logout only (the default): a link or an image elsewhere cannot sign anyone out
                 .logout(logout -> logout
-                        // The new pages sign out with a POST form; the old ones still use a link.
-                        // Back to POST only once the last old page is gone.
-                        .logoutRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher("/logout"))
                         .logoutSuccessUrl("/login?logout")
                         .permitAll())
                 .exceptionHandling(exceptions -> exceptions.accessDeniedHandler(accessDeniedHandler));

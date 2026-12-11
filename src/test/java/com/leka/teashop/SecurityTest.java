@@ -36,6 +36,12 @@ class SecurityTest extends IntegrationTest {
         assertThat(userRepository.findById(attacker.getId()).orElseThrow().getRole()).isEqualTo(Role.USER);
     }
 
+    @Test
+    void signingOutNeedsAPost() throws Exception {
+        mvc.perform(get("/logout").with(user(createUser(Role.USER))))
+                .andExpect(result -> assertThat(result.getResponse().getRedirectedUrl()).isNotEqualTo("/login?logout"));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"/addProduct", "/activate/1", "/delete/1", "/load", "/changeOrderStatus/1?status=FULFILLED",
             "/blog/editAbout", "/blog/addPost", "/blog/deletePost/1", "/changePaymentAndDeliveryContent"})

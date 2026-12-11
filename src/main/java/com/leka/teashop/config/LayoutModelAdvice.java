@@ -16,11 +16,11 @@ public class LayoutModelAdvice {
 
     /**
      * Links that switch the language and stay on the same page, with the same filters:
-     * {@code langUrls.ukr} and {@code langUrls.en}.
+     * {@code langUrls.uk} and {@code langUrls.en}.
      */
     @ModelAttribute("langUrls")
     public Map<String, String> languageLinks(HttpServletRequest request) {
-        return Map.of("ukr", withLanguage(request, "ukr"), "en", withLanguage(request, "en"));
+        return Map.of("uk", withLanguage(request, "uk"), "en", withLanguage(request, "en"));
     }
 
     static String withLanguage(HttpServletRequest request, String language) {

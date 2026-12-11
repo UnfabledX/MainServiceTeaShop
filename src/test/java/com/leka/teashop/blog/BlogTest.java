@@ -54,7 +54,7 @@ class BlogTest extends IntegrationTest {
         long id = createPost("Як заварювати", "How to brew",
                 "<p>" + words + " <a href=\"/products/" + product.getId() + "\">чай</a></p>");
 
-        String ukrainian = page(get("/blog/post/" + id + "?lang=ukr"));
+        String ukrainian = page(get("/blog/post/" + id + "?lang=uk"));
         String today = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(Locale.of("uk"))
                 .format(LocalDate.now());
         assertThat(ukrainian).contains("Як заварювати").doesNotContain("How to brew")

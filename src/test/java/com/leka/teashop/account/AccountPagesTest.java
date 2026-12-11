@@ -88,7 +88,7 @@ class AccountPagesTest extends IntegrationTest {
                 .contains("href=\"/userOrders?page=2\"");
         assertThat(page(get("/userOrders?page=2&lang=en").with(user(customer))))
                 .contains("In progress").contains("aria-current=\"page\">2<");
-        assertThat(page(get("/userOrders?lang=ukr").with(user(customer)))).contains("270 ₴").contains("Надіслано");
+        assertThat(page(get("/userOrders?lang=uk").with(user(customer)))).contains("270 ₴").contains("Надіслано");
         assertThat(page(get("/userOrders?lang=en").with(user(createUser(Role.USER)))))
                 .contains("You have no orders yet");
     }
@@ -100,7 +100,7 @@ class AccountPagesTest extends IntegrationTest {
                         .param("contentUA", "<p>Доставка Новою поштою</p>").param("contentEU", "<p>Shipping by Nova Poshta</p>"))
                 .andExpect(redirectedUrl("/payment-and-delivery?saved"));
 
-        assertThat(page(get("/payment-and-delivery?lang=ukr"))).contains("Доставка Новою поштою")
+        assertThat(page(get("/payment-and-delivery?lang=uk"))).contains("Доставка Новою поштою")
                 .doesNotContain("Shipping by").doesNotContain("changePaymentAndDeliveryContent");
         assertThat(page(get("/payment-and-delivery?lang=en"))).contains("Shipping by Nova Poshta");
 

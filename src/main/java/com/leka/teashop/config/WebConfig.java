@@ -16,11 +16,8 @@ import java.util.Locale;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-    /**
-     * Ukrainian is the default language. Templates and message bundles use the
-     * (non-ISO) language code "ukr"; switching to "uk" is left for the frontend rework.
-     */
-    public static final Locale DEFAULT_LOCALE = new Locale("ukr", "UA");
+    /** Ukrainian is the default language. */
+    public static final Locale DEFAULT_LOCALE = Locale.of("uk", "UA");
 
     @Bean
     @Override
@@ -37,7 +34,13 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Bean
     public LocaleChangeInterceptor localeChangeInterceptor() {
-        LocaleChangeInterceptor localeChangeInterceptor = new LocaleChangeInterceptor();
+        LocaleChangeInterceptor localeChangeInterceptor = new LocaleChangeInterceptor() {
+            /** The site used the code "ukr" before "uk": old links and bookmarks keep working. */
+            @Override
+            protected Locale parseLocaleValue(String localeValue) {
+                return "ukr".equalsIgnoreCase(localeValue) ? DEFAULT_LOCALE : super.parseLocaleValue(localeValue);
+            }
+        };
         localeChangeInterceptor.setParamName("lang");
         return localeChangeInterceptor;
     }
