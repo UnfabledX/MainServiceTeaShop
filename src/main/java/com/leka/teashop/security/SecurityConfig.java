@@ -27,7 +27,7 @@ public class SecurityConfig {
             "/cart", "/cart/**",
             "/login", "/register", "/verifyEmail", "/renew",
             "/resetPassword", "/confirmReset", "/applyNewPassword",
-            "/image/*", "/css/**", "/js/**", "/images/**", "/assets/**", "/webjars/**",
+            "/image/*", "/css/**", "/js/**", "/fonts/**", "/images/**", "/assets/**", "/webjars/**",
             "/blog", "/blog/**"
     };
 

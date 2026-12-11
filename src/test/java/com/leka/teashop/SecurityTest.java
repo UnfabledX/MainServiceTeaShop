@@ -37,6 +37,24 @@ class SecurityTest extends IntegrationTest {
     }
 
     @Test
+    void fontsAreServedFromTheShopItself() throws Exception {
+        mvc.perform(get("/fonts/manrope-cyrillic.woff2"))
+                .andExpect(status().isOk())
+                .andExpect(result -> assertThat(result.getResponse().getHeader("Cache-Control"))
+                        .contains("max-age=31536000").doesNotContain("no-store"))
+                .andExpect(result -> assertThat(result.getResponse().getContentType()).startsWith("font/woff2"))
+                .andExpect(result -> assertThat(result.getResponse().getContentAsByteArray()).startsWith((byte) 'w', (byte) 'O', (byte) 'F', (byte) '2'));
+        mvc.perform(get("/css/notka.css"))
+                .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+                        .containsPattern("url\\(/fonts/manrope-cyrillic-[0-9a-f]{32}\\.woff2\\)"));
+        mvc.perform(get("/login"))
+                .andExpect(result -> assertThat(result.getResponse().getContentAsString())
+                        .doesNotContain("fonts.googleapis.com")
+                        .containsPattern("/fonts/manrope-cyrillic-[0-9a-f]{32}\\.woff2")
+                        .containsPattern("/css/notka-[0-9a-f]{32}\\.css"));
+    }
+
+    @Test
     void signingOutNeedsAPost() throws Exception {
         mvc.perform(get("/logout").with(user(createUser(Role.USER))))
                 .andExpect(result -> assertThat(result.getResponse().getRedirectedUrl()).isNotEqualTo("/login?logout"));
