@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* Page links built by com.leka.teashop.common.Pager; nothing when there is only one page. */-->
+<nav th:fragment="pager(p)" class="pager" th:if="${p != null and p.visible()}" th:aria-label="#{pager.label}">
+    <a th:if="${p.previousUrl() != null}" th:href="${p.previousUrl()}" rel="prev" th:aria-label="#{pager.prev}">←</a>
+    <th:block th:each="link : ${p.links()}">
+        <span th:if="${link.gap()}" aria-hidden="true">…</span>
+        <span th:if="${link.current()}" aria-current="page" th:text="${link.number()}">2</span>
+        <a th:if="${!link.gap() and !link.current()}" th:href="${link.url()}"
+           th:aria-label="#{pager.page(${link.number()})}" th:text="${link.number()}">3</a>
+    </th:block>
+    <a th:if="${p.nextUrl() != null}" th:href="${p.nextUrl()}" rel="next" th:aria-label="#{pager.next}">→</a>
+</nav>
+
+</body>
+</html>

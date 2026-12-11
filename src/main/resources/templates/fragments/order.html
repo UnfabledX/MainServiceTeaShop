@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* The always-visible line of an order: number, date, item count, total and status. */-->
+<summary th:fragment="summary(o)">
+    <span class="order-title">
+        <strong th:text="#{orders.number(${'№ ' + o.id()})}">Order № 12</strong>
+        <span class="muted" th:text="${o.date()}">10.12.2026, 14:05</span>
+    </span>
+    <span class="order-meta">
+        <span class="muted" th:text="#{orders.items(${o.count()})}">3 items</span>
+        <strong th:text="${o.total()}">405 ₴ · €20.25</strong>
+        <span th:replace="~{fragments/order :: status(${o.status()})}"></span>
+    </span>
+</summary>
+
+<span th:fragment="status(s)" class="status"
+      th:classappend="${s.name() == 'FULFILLED'} ? 'status-ok' : (${s.name() == 'DECLINED'} ? 'status-off' : 'status-wait')"
+      th:text="#{|orders.status.${s.name()}|}">In progress</span>
+
+<!--/* The products of an order with quantities and sums. */-->
+<div th:fragment="lines(o)" class="table-wrap order-lines">
+    <table class="table">
+        <thead>
+        <tr>
+            <th scope="col" th:text="#{orders.product}">Product</th>
+            <th scope="col" class="num" th:text="#{orders.quantity}">Qty</th>
+            <th scope="col" class="num" th:text="#{orders.sum}">Sum</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="line : ${o.lines()}">
+            <td>
+                <a th:if="${line.name() != null}" th:href="@{/products/{id}(id=${line.productId()})}"
+                   th:text="${line.name()}">Apricot tea</a>
+                <span th:unless="${line.name() != null}" class="muted" th:text="#{orders.deletedProduct}">No longer sold</span>
+            </td>
+            <td class="num" th:text="${line.quantity()}">2</td>
+            <td class="num" th:text="${line.sum()}">270 ₴ · €13.50</td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr>
+            <th scope="row" colspan="2" class="num" th:text="#{orders.total}">Total</th>
+            <td class="num"><strong th:text="${o.total()}">405 ₴ · €20.25</strong></td>
+        </tr>
+        </tfoot>
+    </table>
+</div>
+
+</body>
+</html>

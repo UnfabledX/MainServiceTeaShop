@@ -145,10 +145,10 @@
                         </thead>
                         <tbody>
                         <tr th:if="${address != null}">
-                                <td><span th:text="${address.country}"></span></td>
-                                <td><span th:text="${address.city}"></span></td>
-                                <td><span th:text="${address.region}"></span></td>
-                                <td><span th:text="${address.zipCode}"></span></td>
+                                <td><span th:text="${address?.country}"></span></td>
+                                <td><span th:text="${address?.city}"></span></td>
+                                <td><span th:text="${address?.region}"></span></td>
+                                <td><span th:text="${address?.zipCode}"></span></td>
                         </tr>
                         </tbody>
                     </table>
@@ -162,9 +162,9 @@
                         </thead>
                         <tbody>
                         <tr th:if="${address != null}">
-                            <td><span th:text="${address.operatorName}"></span></td>
-                            <td><span th:text="${address.numberOfDepartment}"></span></td>
-                            <td><span th:text="${address.deliveryDetails}"></span></td>
+                            <td><span th:text="${address?.operatorName}"></span></td>
+                            <td><span th:text="${address?.numberOfDepartment}"></span></td>
+                            <td><span th:text="${address?.deliveryDetails}"></span></td>
                         </tr>
                         </tbody>
                     </table>

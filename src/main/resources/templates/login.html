@@ -1,131 +1,64 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en"
->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main}, 'account')}">
 <head>
-    <meta charset="UTF-8">
-    <title>User Login</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css"
-          rel="stylesheet" integrity="sha384-4bw+/aepP/YC94hEpVNVgiZdgIC5+VKNBQNGCHeKRQN+PtmoHDEXuppvnDJzQIu9"
-          crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm"
-            crossorigin="anonymous"></script>
-    <style>
-        #login_body {
-            background-repeat: no-repeat;
-            background-attachment: fixed;
-            background-size: cover;
-        }
-
-        #main-container {
-            background: rgb(0, 0, 0);
-            background: rgba(0, 0, 0, 0.60);
-        }
-    </style>
+    <title th:text="#{auth.login.title}">Sign in — NotkaTea</title>
 </head>
-<body id="login_body" th:style="'background-image:url(' + @{/images/background-login.jpeg} + ');'"
-      data-bs-theme="dark">
-
-<div th:replace="~{utils/header :: header-login}"></div>
-
-<div class="container mt-5 mb-4" id="main-container">
-
-    <div class="row mt-4">
-
-        <div th:if="${param.passwordChangedOk}" class="col-sm-12 mb-4">
-            <p class="alert alert-info alert-dismissible" th:text="#{password.changed.successfully}">
-                Password has been changed successfully. Proceed to login, please</p>
+<body>
+<main id="content" class="container auth">
+    <div class="auth-photo" aria-hidden="true">
+        <img th:src="@{/images/main/tea_group.jpg}" alt="" width="480" height="600">
+    </div>
+    <div class="card-panel">
+        <div class="stack">
+            <h1 th:text="#{auth.login.heading}">Sign in</h1>
+            <p class="muted" th:text="#{auth.login.lead}">See your orders.</p>
         </div>
 
-        <div th:if="${param.tokenInvalid}" class="col-sm-12 mb-4">
-            <p class="alert alert-info alert-dismissible">
-                <span th:text="#{link.invalid.1}">The link is expired or corrupted.</span><br/>
-                <span th:text="#{link.invalid.2}">Try to reset the password again.</span>
+        <div class="alerts">
+            <p class="alert alert-info" role="status" th:if="${param.logout != null}" th:text="#{auth.msg.logout}">Signed out.</p>
+            <p class="alert alert-info" role="status" th:if="${param.verified != null}" th:text="#{auth.msg.verified}">Confirmed.</p>
+            <p class="alert alert-info" role="status" th:if="${param.success != null}" th:text="#{auth.msg.renewSent}">Sent.</p>
+            <p class="alert alert-info" role="status" th:if="${param.stillValidLink != null}" th:text="#{auth.msg.stillValid}">Still valid.</p>
+            <p class="alert alert-info" role="status" th:if="${param.passwordChangedOk != null}" th:text="#{auth.msg.passwordChanged}">Changed.</p>
+            <p class="alert alert-error" role="alert" th:if="${param.badCredentials != null}" th:text="#{auth.msg.badCredentials}">Wrong login or password.</p>
+            <p class="alert alert-error" role="alert" th:if="${param.userInactive != null}">
+                <span th:text="#{auth.msg.userInactive}">Confirm your email first.</span>
+                <a th:href="@{/renew}" th:text="#{auth.renew.link}">Send a new link</a>
+            </p>
+            <p class="alert alert-error" role="alert" th:if="${param.expired != null or param.corrupted != null}">
+                <span th:text="${param.expired != null} ? #{auth.msg.expired} : #{auth.msg.corrupted}">The link has expired.</span>
+                <a th:href="@{/renew}" th:text="#{auth.renew.link}">Send a new link</a>
+            </p>
+            <p class="alert alert-error" role="alert" th:if="${param.userBanned != null}">
+                <span th:text="#{auth.msg.userBanned}">Blocked.</span>
+                <a th:href="@{/blog/contact}" th:text="#{auth.contact.link}">Write to us</a>
+            </p>
+            <p class="alert alert-error" role="alert" th:if="${param.tokenInvalid != null}">
+                <span th:text="#{auth.msg.tokenInvalid}">The link has expired.</span>
+                <a th:href="@{/resetPassword}" th:text="#{auth.reset.link}">Reset it</a>
             </p>
         </div>
 
-        <div th:if="${param.success}" class="alert alert-info alert-dismissible"
-             th:text="#{renew.link.successful} + ' '">
-            The link is successfully sent, please check your email to complete your registration.
-        </div>
+        <form class="form" method="post" th:action="@{/login}" th:with="failed=${param.badCredentials != null}">
+            <label class="field"><span th:text="#{auth.username}">Login</span>
+                <input name="username" autocomplete="username" required autofocus
+                       th:attr="aria-invalid=${failed}">
+            </label>
+            <label class="field"><span th:text="#{auth.password}">Password</span>
+                <input name="password" type="password" autocomplete="current-password" required
+                       th:attr="aria-invalid=${failed}">
+            </label>
+            <button class="btn btn-lg btn-block" type="submit" th:text="#{auth.login.submit}">Sign in</button>
+        </form>
 
-        <div th:if="${param.stillValidLink}" class="alert alert-info alert-dismissible"
-             th:text="#{still.valid.link} + ' '">
-            You've already received a new link, please, check your email. The link is still valid and
-            is not expired.
-        </div>
-
-        <div th:if="${param.reset_success}" class="col-sm-12 mb-4">
-            <p class="alert alert-info alert-dismissible fade show" role="alert">You have successfully reset your
-                password, please log in here.</p>
-        </div>
-
-        <div th:if="${param.expired}" class="col-sm-12 mb-4">
-            <p class="alert alert-info alert-dismissible" th:text="#{email.token.expired} + ' '"
-               style="display: inline-block">
-                Verification link has been expired. Please, renew verification link in order to activate your account.
-            </p> <br/>
-            <a href="#" th:href="@{/renew}" th:text="#{email.renew.link}"></a>
-            <br/>
-        </div>
-
-        <div th:if="${param.verified}" class="col-sm-12 mb-4">
-            <p class="alert alert-info alert-dismissible" th:text="#{email.verified.success}">
-                Email verified successfully, please log in here.</p>
-        </div>
-
-        <div th:if="${param.userInactive}" class="col-sm-12 mb-4">
-            <p class="alert alert-info alert-dismissible" th:text="#{user.disabled}">
-                Verify your email first before proceeding to user login</p>
-        </div>
-
-        <div th:if="${param.userBanned}" class="col-sm-12 mb-4">
-            <p class="alert alert-info alert-dismissible" th:text="#{user.banned}">
-                You are banned. For more information leave a comment in "Contacts" section below</p>
-        </div>
-
-        <div th:if="${param.corrupted}" class="col-sm-12 mb-4">
-            <p class="alert alert-info alert-dismissible" th:text="#{email.link.corrupted}">
-                Verification link is corrupted. Please, </p>
-            <br/>
-            <a href="#" th:href="@{/renew}" th:text="#{email.renew.link}"></a>
-            <br/>
-        </div>
-
-        <div th:if="${param.badCredentials}" class="col-sm-12 mb-4">
-            <p class="alert alert-info alert-dismissible" th:text="#{bad.credentials}">
-                Bad Credentials. Username or password is invalid.</p>
-        </div>
-
-        <div th:if="${param.logout}" class="col-sm-12 mb-4">
-            <p class="alert alert-warning">You have been logged out.</p>
+        <div class="auth-links">
+            <p><span th:text="#{auth.noAccount}">No account yet?</span>
+                <a th:href="@{/register}" th:text="#{auth.register.link}">Create one</a></p>
+            <p><span th:text="#{auth.forgot}">Forgot the password?</span>
+                <a th:href="@{/resetPassword}" th:text="#{auth.reset.link}">Reset it</a></p>
         </div>
     </div>
-
-    <h2 th:text="#{user.login.headline}">User Login</h2>
-    <form action="#" th:action="@{/login}" method="post">
-        <div class="form-group">
-            <label for="username" th:text="#{user.name}"></label>
-            <input type="text" id="username" name="username" class="form-control mb-4 col-4" required>
-        </div>
-
-        <div class="form-group">
-            <label for="password" th:text="#{user.password}"></label>
-            <input type="password" id="password" name="password" class="form-control mb-4 col-4" required>
-        </div>
-
-        <button type="submit" class="btn btn-primary" th:text="#{user.login}">Login</button>
-    </form>
-    <br/>
-    <div class="form-group mb-4">
-        <div th:text="#{Not.registered}">Not registered yet?&nbsp;&nbsp;&nbsp;</div>
-        <a th:href="@{/register}" th:text="#{register}">Register</a>
-    </div>
-    <div class="form-group mb-4">
-        <div th:text="#{forgot.password}">Forgot the password?&nbsp;&nbsp;&nbsp;</div>
-        <a th:href="@{/resetPassword}" th:text="#{reset.password}">Reset the password</a>
-    </div>
-</div>
-
+</main>
 </body>
 </html>

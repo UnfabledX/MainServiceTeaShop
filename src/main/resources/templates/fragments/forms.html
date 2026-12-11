@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* Name and phone. Use inside an element with th:object="${user}" (UserDetailsDto). */-->
+<div th:fragment="person" class="form-grid">
+    <label class="field"><span th:text="#{checkout.firstName}">First name</span>
+        <input th:field="*{firstName}" autocomplete="given-name" required
+               th:attr="aria-invalid=${#fields.hasErrors('firstName')}">
+        <span class="field-error" th:errors="*{firstName}"></span>
+    </label>
+    <label class="field"><span th:text="#{checkout.lastName}">Last name</span>
+        <input th:field="*{lastName}" autocomplete="family-name" required
+               th:attr="aria-invalid=${#fields.hasErrors('lastName')}">
+        <span class="field-error" th:errors="*{lastName}"></span>
+    </label>
+    <label class="field"><span th:text="#{checkout.phone}">Phone</span>
+        <input th:field="*{phone}" type="tel" autocomplete="tel" placeholder="+380 50 123 4567"
+               th:attr="aria-invalid=${#fields.hasErrors('phone')}">
+        <span class="field-error" th:errors="*{phone}"></span>
+    </label>
+</div>
+
+<!--/* Delivery address. Use inside an element with th:object="${address}" (AddressOfDeliveryDto). */-->
+<th:block th:fragment="address(commentLabel)">
+    <div class="form-grid">
+        <label class="field"><span th:text="#{checkout.country}">Country</span>
+            <input th:field="*{country}" autocomplete="country-name"
+                   th:attr="aria-invalid=${#fields.hasErrors('country')}">
+            <span class="field-error" th:errors="*{country}"></span>
+        </label>
+        <label class="field"><span th:text="#{checkout.region}">Region</span>
+            <input th:field="*{region}" autocomplete="address-level1" list="regions">
+            <datalist id="regions">
+                <option th:each="r : ${ {'vinnytsky', 'volynsky', 'dnipropetrovsky', 'donetsky', 'zhytomyrsky',
+                        'zakarpatsky', 'zaporizhsky', 'ivano-frank', 'kyivsky', 'kirovogradsky', 'lugansky',
+                        'lvivsky', 'mykolaivsky', 'odesky', 'poltavsky', 'rivnensky', 'sumsky', 'ternopilsky',
+                        'kharkivsky', 'khersonsky', 'khmelnytsky', 'cherkasky', 'chernivetsky', 'chernigivsky',
+                        'crymea'} }" th:value="#{__${r}__}"></option>
+            </datalist>
+        </label>
+        <label class="field"><span th:text="#{checkout.city}">City</span>
+            <input th:field="*{city}" autocomplete="address-level2" required
+                   th:attr="aria-invalid=${#fields.hasErrors('city')}">
+            <span class="field-error" th:errors="*{city}"></span>
+        </label>
+        <label class="field"><span th:text="#{checkout.carrier}">Delivery service</span>
+            <select th:field="*{operatorName}" th:attr="aria-invalid=${#fields.hasErrors('operatorName')}">
+                <!--/* th:value, not value: only options with th:value get marked as selected */-->
+                <option th:value="'Нова пошта'" th:text="#{checkout.carrier.novaPoshta}">Nova Poshta</option>
+                <option th:value="'Укрпошта'" th:text="#{checkout.carrier.ukrposhta}">Ukrposhta</option>
+                <!--/* a service saved before the choice was limited to these two */-->
+                <th:block th:with="saved=*{operatorName}">
+                    <option th:if="${!#strings.isEmpty(saved) and saved != 'Нова пошта' and saved != 'Укрпошта'}"
+                            th:value="${saved}" th:text="${saved}">Meest</option>
+                </th:block>
+            </select>
+            <span class="field-error" th:errors="*{operatorName}"></span>
+        </label>
+        <label class="field"><span th:text="#{checkout.department}">Branch number</span>
+            <input th:field="*{numberOfDepartment}" inputmode="numeric"
+                   th:attr="aria-invalid=${#fields.hasErrors('numberOfDepartment')}">
+            <span class="field-error" th:errors="*{numberOfDepartment}"></span>
+        </label>
+        <label class="field"><span th:text="#{checkout.zip}">Postal code</span>
+            <input th:field="*{zipCode}" inputmode="numeric" autocomplete="postal-code"
+                   th:attr="aria-invalid=${#fields.hasErrors('zipCode')}">
+            <span class="field-error" th:errors="*{zipCode}"></span>
+        </label>
+    </div>
+    <label class="field"><span th:text="${commentLabel}">Delivery notes</span>
+        <textarea th:field="*{deliveryDetails}" maxlength="250"
+                  th:attr="aria-invalid=${#fields.hasErrors('deliveryDetails')}"></textarea>
+        <span class="field-error" th:errors="*{deliveryDetails}"></span>
+    </label>
+</th:block>
+
+</body>
+</html>

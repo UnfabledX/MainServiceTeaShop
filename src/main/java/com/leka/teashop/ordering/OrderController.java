@@ -10,6 +10,8 @@ import com.leka.teashop.catalog.ProductService;
 import com.leka.teashop.catalog.ProductStatus;
 import com.leka.teashop.catalog.ProductDto;
 import com.leka.teashop.common.PageContext;
+import com.leka.teashop.common.Pager;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +40,8 @@ import java.util.List;
 @Controller
 @RequiredArgsConstructor
 public class OrderController {
+
+    private static final int USER_ORDERS_PAGE_SIZE = 10;
 
     private final Cart cart;
     private final OrderService orderService;
@@ -156,17 +160,11 @@ public class OrderController {
 
     @GetMapping("/userOrders")
     public String getUserOrders(@RequestParam(name = "page", defaultValue = "1") Integer pageNo,
-                                @RequestParam(name = "size", defaultValue = "10") Integer pageSize,
-                                @RequestParam(name = "sort", defaultValue = "createdAt") String sortField,
-                                @RequestParam(name = "dir", defaultValue = "desc") String sortDirection,
-                                Model model, @AuthenticationPrincipal User principal) {
+                                Model model, @AuthenticationPrincipal User principal, HttpServletRequest request) {
         Page<OrderDto> page = orderService.getOrdersOfUser(principal.getId(),
-                new PageContext(pageNo, pageSize, sortField, sortDirection));
-        List<OrderDto> orders = page.getContent();
-        model.addAttribute("orders", orders);
-        if (!orders.isEmpty()) {
-            addOrderListAttributes(model, orderViews, page, pageNo, sortField, sortDirection);
-        }
+                new PageContext(Math.max(pageNo, 1), USER_ORDERS_PAGE_SIZE, "createdAt", "desc"));
+        model.addAttribute("orders", orderViews.orderViews(page.getContent()));
+        model.addAttribute("pager", Pager.of(pageNo, page.getTotalPages(), request));
         return "user-orders";
     }
 

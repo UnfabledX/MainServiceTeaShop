@@ -65,7 +65,7 @@ public class SecurityConfig {
                         // The new pages sign out with a POST form; the old ones still use a link.
                         // Back to POST only once the last old page is gone.
                         .logoutRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher("/logout"))
-                        .logoutSuccessUrl("/login")
+                        .logoutSuccessUrl("/login?logout")
                         .permitAll())
                 .exceptionHandling(exceptions -> exceptions.accessDeniedHandler(accessDeniedHandler));
         return http.build();

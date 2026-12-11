@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -24,6 +25,8 @@ import java.util.stream.Collectors;
 @Component
 @RequiredArgsConstructor
 public class OrderViews {
+
+    private static final DateTimeFormatter ORDER_DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm");
 
     private final ProductService productService;
     private final ProductMapper productMapper;
@@ -75,6 +78,38 @@ public class OrderViews {
                         .map(item -> withOrderPrices(products.get(item.productId()), item))
                         .toList())
                 .toList();
+    }
+
+    /**
+     * Orders with product names in the visitor's language and sums at the prices paid at checkout.
+     */
+    public List<OrderView> orderViews(List<OrderDto> orders) {
+        Map<Long, Product> products = load(orders.stream()
+                .flatMap(order -> order.getItems().stream())
+                .map(OrderDto.Item::productId)
+                .collect(Collectors.toSet()));
+        return orders.stream().map(order -> orderView(order, products)).toList();
+    }
+
+    private OrderView orderView(OrderDto order, Map<Long, Product> products) {
+        List<OrderView.Line> lines = new ArrayList<>();
+        BigDecimal totalUA = BigDecimal.ZERO;
+        BigDecimal totalEU = BigDecimal.ZERO;
+        int count = 0;
+        for (OrderDto.Item item : order.getItems()) {
+            BigDecimal quantity = BigDecimal.valueOf(item.quantity());
+            BigDecimal sumUA = item.priceUA().multiply(quantity);
+            BigDecimal sumEU = item.priceEU().multiply(quantity);
+            totalUA = totalUA.add(sumUA);
+            totalEU = totalEU.add(sumEU);
+            count += item.quantity();
+            Product product = products.get(item.productId());
+            String name = product == null ? null : productViews.of(productMapper.toDto(product)).name();
+            lines.add(new OrderView.Line(item.productId(), name, item.quantity(), ProductViews.money(sumUA, sumEU)));
+        }
+        String date = order.getCreatedAt() == null ? "" : ORDER_DATE.format(order.getCreatedAt());
+        return new OrderView(order.getId(), order.getUserId(), date, order.getOrderStatus(), lines, count,
+                ProductViews.money(totalUA, totalEU));
     }
 
     public List<ProductDto> productsOf(OrderDto order) {
