@@ -31,19 +31,21 @@
                     <span class="field-error" th:errors="*{email}"></span>
                 </label>
                 <label class="field"><span th:text="#{admin.user.role}">Role</span>
-                    <select th:field="*{role}">
+                    <select th:field="*{role}" th:disabled="${self}">
                         <option th:value="'USER'" th:text="#{admin.users.role.USER}">Customer</option>
                         <option th:value="'ADMIN'" th:text="#{admin.users.role.ADMIN}">Admin</option>
                     </select>
                 </label>
                 <label class="field"><span th:text="#{admin.products.status}">Status</span>
-                    <select th:field="*{accountStatus}">
+                    <select th:field="*{accountStatus}" th:disabled="${self}">
                         <option th:value="'ACTIVE'" th:text="#{admin.users.status.ACTIVE}">Active</option>
                         <option th:value="'INACTIVE'" th:text="#{admin.users.status.INACTIVE}">Not confirmed</option>
                         <option th:value="'BANNED'" th:text="#{admin.users.status.BANNED}">Blocked</option>
                     </select>
                 </label>
             </div>
+            <p class="muted small" th:if="${self}" th:text="#{admin.user.selfLocked}">
+                You cannot change your own role or status.</p>
             <dl class="facts">
                 <div><dt th:text="#{admin.users.registered}">Registered</dt>
                     <dd th:text="*{createdAt} != null ? *{#temporals.format(createdAt, 'dd.MM.yyyy, HH:mm')} : '—'">01.12.2026</dd></div>

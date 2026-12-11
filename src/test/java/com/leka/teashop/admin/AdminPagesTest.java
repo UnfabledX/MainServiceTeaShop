@@ -127,6 +127,28 @@ class AdminPagesTest extends IntegrationTest {
     }
 
     @Test
+    void adminCannotChangeTheirOwnRoleOrStatus() throws Exception {
+        User admin = createUser(Role.ADMIN);
+
+        String card = page(get("/editUser/" + admin.getId() + "?lang=en").with(user(admin)));
+        assertThat(card).contains("can only be changed by another admin")
+                .containsPattern("<select disabled=\"disabled\"[^>]*name=\"role\"");
+
+        mvc.perform(post("/editUser/" + admin.getId()).with(user(admin)).with(csrf())
+                        .param("userName", admin.getUsername()).param("email", admin.getEmail())
+                        .param("firstName", "Lesia")
+                        .param("role", "USER").param("accountStatus", "BANNED").param("operatorName", "Нова пошта"))
+                .andExpect(redirectedUrl("/editUser/" + admin.getId() + "?saved"));
+        User saved = userRepository.findById(admin.getId()).orElseThrow();
+        assertThat(saved.getRole()).isEqualTo(Role.ADMIN);
+        assertThat(saved.getAccountStatus()).isEqualTo(com.leka.teashop.account.AccountStatus.ACTIVE);
+        assertThat(saved.getFirstName()).isEqualTo("Lesia");
+
+        String other = page(get("/editUser/" + createUser(Role.ADMIN).getId() + "?lang=en").with(user(admin)));
+        assertThat(other).doesNotContain("can only be changed by another admin").doesNotContain("disabled=\"disabled\"");
+    }
+
+    @Test
     void newOrdersShowTheCustomerAndAddressAndChangeStatusInPlace() throws Exception {
         User admin = createUser(Role.ADMIN);
         User customer = createUser(Role.USER);

@@ -2,6 +2,7 @@ package com.leka.teashop.admin;
 
 import com.leka.teashop.account.AddressOfDeliveryDto;
 import com.leka.teashop.account.AddressOfDeliveryService;
+import com.leka.teashop.account.User;
 import com.leka.teashop.account.UserDetailsDtoForAdmin;
 import com.leka.teashop.account.UserService;
 import com.leka.teashop.common.PageContext;
@@ -18,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -79,25 +81,34 @@ public class AdminController {
     }
 
     @GetMapping("/editUser/{id}")
-    public String changeUser(@PathVariable("id") Long userId, Model model) {
+    public String changeUser(@PathVariable("id") Long userId, @AuthenticationPrincipal User admin, Model model) {
         UserDetailsDtoForAdmin user = userService.findById(userId);
         AddressOfDeliveryDto address = user.getAddressOfDelivery();
+        model.addAttribute("self", isSelf(admin, userId));
         return showUser(user, address == null ? new AddressOfDeliveryDto() : address, model);
     }
 
     /**
      * Saves the account, personal details and delivery address in one go. The address is saved
      * when the customer has one already or the admin filled any of its fields; left empty for a
-     * customer without one, it is not created and not checked.
+     * customer without one, it is not created and not checked. Admins cannot change their own role
+     * or status, so nobody locks themselves out of the admin pages.
      */
     @PostMapping("/editUser/{id}")
     public String applyUserEdition(@PathVariable("id") Long userId,
                                    @Valid @ModelAttribute("user") UserDetailsDtoForAdmin userDto,
                                    BindingResult userResult,
                                    @Valid @ModelAttribute("address") AddressOfDeliveryDto address,
-                                   BindingResult addressResult, Model model) {
+                                   BindingResult addressResult,
+                                   @AuthenticationPrincipal User admin, Model model) {
         UserDetailsDtoForAdmin saved = userService.findById(userId);
         userDto.setId(userId);
+        boolean self = isSelf(admin, userId);
+        if (self) {
+            userDto.setRole(saved.getRole());
+            userDto.setAccountStatus(saved.getAccountStatus());
+        }
+        model.addAttribute("self", self);
         if (userService.userNameTakenByAnother(userId, userDto.getUserName())) {
             userResult.rejectValue("userName", "admin.user.loginTaken");
         }
@@ -132,6 +143,10 @@ public class AdminController {
         model.addAttribute("address", address);
         model.addAttribute("hasAddress", user.getAddressOfDelivery() != null);
         return "edit-user";
+    }
+
+    private static boolean isSelf(User admin, Long userId) {
+        return admin != null && userId.equals(admin.getId());
     }
 
     private static boolean entered(AddressOfDeliveryDto address) {
